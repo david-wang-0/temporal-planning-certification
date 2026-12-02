@@ -48,13 +48,10 @@ struct
        | NONE => NONE
     end
 
-  (* NB: this export's parallel Impl3 (rename_check3) enters certificate_checker but its verdict
-     continuation does not fire in-process; Impl1/Impl2/Debug all print the verdict correctly.  Map
-     "3" onto Impl2 so -mode 3 keeps working; default to Impl2 too. *)
   fun mode_of_str "0" = Converter.Debug
     | mode_of_str "1" = Converter.Impl1
     | mode_of_str "2" = Converter.Impl2
-    | mode_of_str "3" = Converter.Impl2
+    | mode_of_str "3" = Converter.Impl3
     | mode_of_str _   = Converter.Impl2
 
   (* The ORACLE certifier passed into the VERIFIED capstone

@@ -1195,9 +1195,6 @@ code_printing
 code_printing
   constant list_of_set' \<rightharpoonup> (SML) "listofsetreplacethiswhilecompiling"
 
-text \<open>Uncomment the next line to avoid error\<close>
-declare certificate_checker3_def[code del]
-
 text \<open>Delete the \<open>Collections.Diff_Array\<close> \<open>STArray\<close>/\<open>FArray\<close> code modules, which are generated but
   unused and otherwise cause SML compilation errors (same as FPS' checker-export setup).\<close>
 code_printing code_module "STArray" \<rightharpoonup> (SML) \<open>\<close>

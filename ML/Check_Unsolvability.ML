@@ -4532,6 +4532,12 @@ val card_UNIV_func =
   {finite_UNIV_card_UNIV = finite_UNIV_func, card_UNIV = card_UNIV_funca} :
   func card_UNIV;
 
+val cEnum_func :
+  (func list * (((func -> bool) -> bool) * ((func -> bool) -> bool))) option
+  = NONE;
+
+val cenum_func = {cEnum = cEnum_func} : func cenum;
+
 val ccompare_funca : (func -> func -> ordera) option = SOME comparator_func;
 
 val ccompare_func = {ccompare = ccompare_funca} : func ccompare;
@@ -8071,6 +8077,10 @@ fun nexp_fluents (A1_, A2_, A3_) (NConst uu) = bot_set (A1_, A2_, A3_)
   | nexp_fluents (A1_, A2_, A3_) (NDiv (a, b)) =
     sup_seta (A1_, A2_) (nexp_fluents (A1_, A2_, A3_) a)
       (nexp_fluents (A1_, A2_, A3_) b);
+
+fun comp_fluents (A1_, A2_, A3_) (Comp (uu, a, b)) =
+  sup_seta (A1_, A2_) (nexp_fluents (A1_, A2_, A3_) a)
+    (nexp_fluents (A1_, A2_, A3_) b);
 
 fun save_time_impl x =
   ((fn a => (fn () => a)) o (fn a => Timing.save_time a)) x;
@@ -13880,8 +13890,704 @@ fun rename_check_dbg A_ B_ C_ num_split dc broadcast bounds automata k l_0 s_0
           (case a of NONE => (fn () => Preconds_Unsat)
             | SOME true => (fn () => Sat) | SOME false => (fn () => Unsat))));
 
-fun certificate_checker3 _ _ _ _ _ _ _ _ _ _ _ _ _ = raise Fail
-  "Simple_Network_Language_Certificate_Checking.certificate_checker3";
+fun certify_unreachable_impl_pure get_succs li lei li_split pi fi mi l_0i s_0i =
+  let
+    val check_all_pre_impl =
+      time_it "Time for state set preconditions check"
+        (fn _ =>
+          (case mi l_0i of NONE => false
+            | SOME xs =>
+              not (is_none (mi l_0i)) andalso
+                (pi (l_0i, s_0i) andalso
+                  (list_ex (lei s_0i) xs andalso
+                    list_all id
+                      (Par_List.map
+                        (fn l =>
+                          (case op_map_lookup l mi of NONE => true
+                            | SOME a => list_all (fn s => pi (l, s)) a))
+                        li)))));
+    val check_final =
+      time_it "Time to check final state predicate"
+        (fn _ =>
+          list_all id
+            (Par_List.map
+              (list_all
+                (fn l =>
+                  (case op_map_lookup l mi of NONE => true
+                    | SOME a => list_all (fn s => not (fi (l, s))) a)))
+              li_split));
+    val check_invariant =
+      time_it "Time for state space invariant check"
+        (fn _ =>
+          list_all id
+            (Par_List.map
+              (list_all
+                (fn l =>
+                  (case mi l of NONE => true
+                    | SOME asa =>
+                      list_all
+                        (fn (la, xs) =>
+                          (if null xs then true
+                            else (case mi la of NONE => false
+                                   | SOME ys =>
+                                     list_all (fn x => list_ex (lei x) ys) xs)))
+                        (get_succs l asa))))
+              li_split));
+  in
+    (if (if check_all_pre_impl then check_invariant else false) then check_final
+      else false)
+  end;
+
+fun unreachability_checker3 broadcast bounds automata m num_states num_actions
+  l_0 s_0 formula l_list m_list num_split =
+  let
+    val n_vsa = n_vs bounds;
+    val n_ps = size_list automata;
+    val invs =
+      Vector.fromList
+        (map (fn i =>
+               let
+                 val ma =
+                   default_map_of equal_nat []
+                     (snd (snd (snd (nth automata i))));
+                 val mb =
+                   Vector.fromList (map ma (upt zero_nata (num_states i)));
+               in
+                 mb
+               end)
+          (upt zero_nata n_ps));
+    val succsi = succs_impl broadcast bounds automata m num_actions n_ps invs;
+    val states_ia = map (states_i automata) (upt zero_nata n_ps);
+    val check_state =
+      (fn (l, s) =>
+        equal_nata (size_list l) n_ps andalso
+          let
+            val d = minus_nata n_ps one_nata;
+          in
+            (if less_nat d n_ps
+              then all_interval (equal_nat, interval_nat)
+                     (fn i =>
+                       member (ceq_nat, ccompare_nat) (nth l i)
+                         (nth states_ia i))
+                     zero_nata d
+              else true)
+          end andalso
+          (equal_nata (size_list s) n_vsa andalso check_boundedi bounds s));
+    val mi =
+      hashmap_of_list
+        (equal_prod (equal_list equal_nat) (equal_list equal_int),
+          hashable_prod (hashable_list hashable_nat)
+            (hashable_list hashable_int))
+        (map (fn (k, dbms) => (k, map Vector.fromList dbms)) m_list);
+    val init_dbm =
+      amtx_dflt (heap_DBMEntry heap_int) (suc m) (suc m) (Le zero_inta);
+  in
+    certify_unreachable_impl_pure
+      (fn x =>
+        (fn a => (fn f => f ()) a) o
+          (fn xs =>
+            let
+              val li = id x;
+            in
+              (fn f_ => fn () => f_
+                ((fold_map (array_unfreeze (heap_DBMEntry heap_int)) xs) ()) ())
+                (fn xsi =>
+                  (fn f_ => fn () => f_ ((succsi li xsi) ()) ())
+                    (fold_map
+                      (fn (lia, xsia) =>
+                        (fn f_ => fn () => f_
+                          ((fold_map (array_freeze (heap_DBMEntry heap_int))
+                             xsia)
+                          ()) ())
+                          (fn xsa => (fn () => (id lia, xsa))))))
+            end))
+      l_list
+      (fn asa => fn bs =>
+        not (all_interval (equal_nat, interval_nat)
+              (not o
+                (fn i =>
+                  dbm_lt_0
+                    (sub asa (plus_nata (plus_nata i (times_nata i m)) i))))
+              zero_nata m) orelse
+          array_all2 (times_nata (suc m) (suc m)) dbm_le_int asa bs)
+      (split_ka num_split m_list)
+      (fn a =>
+        (fn f => f ()) ((fn f_ => fn () => f_
+                          (let
+                             val (l, s) = a;
+                           in
+                             (fn f_ => fn () => f_
+                               ((array_unfreeze (heap_DBMEntry heap_int) s) ())
+                               ())
+                               (fn sa => (fn () => (id l, sa)))
+                           end
+                          ()) ())
+                         (fn (a1, a2) =>
+                           (fn f_ => fn () => f_
+                             ((imp_for_int zero_nata (plus_nata m one_nata)
+                                (fn aa => (fn () => aa))
+                                (fn xc => fn _ =>
+                                  imp_for_int zero_nata (plus_nata m one_nata)
+                                    (fn aa => (fn () => aa))
+                                    (fn xf => fn _ =>
+                                      imp_for_int zero_nata
+(plus_nata m one_nata) (fn aa => (fn () => aa))
+(fn xj => fn _ =>
+  (fn f_ => fn () => f_ ((mtx_get (heap_DBMEntry heap_int) (suc m) a2 (xc, xj))
+    ()) ())
+    (fn x_i =>
+      (fn f_ => fn () => f_
+        ((mtx_get (heap_DBMEntry heap_int) (suc m) a2 (xc, xf)) ()) ())
+        (fn x =>
+          (fn f_ => fn () => f_
+            ((mtx_get (heap_DBMEntry heap_int) (suc m) a2 (xf, xj)) ()) ())
+            (fn xa => (fn () => (dbm_le_int x_i (dbm_add_int x xa)))))))
+true)
+                                    true)
+                                true)
+                             ()) ())
+                             (fn x =>
+                               (fn f_ => fn () => f_ ((check_diag_impl_int m a2)
+                                 ()) ())
+                                 (fn xa =>
+                                   (fn f_ => fn () => f_
+                                     ((imp_for_int zero_nata
+(plus_nata m one_nata) (fn aa => (fn () => aa))
+(fn xc => fn _ =>
+  (fn f_ => fn () => f_ ((mtx_get (heap_DBMEntry heap_int) (suc m) a2 (xc, xc))
+    ()) ())
+    (fn x_d => (fn () => (dbm_le_int x_d (Le zero_inta)))))
+true)
+                                     ()) ())
+                                     (fn xb =>
+                                       (fn f_ => fn () => f_
+ ((imp_for_int zero_nata (plus_nata m one_nata) (fn aa => (fn () => aa))
+    (fn xc => fn _ =>
+      (fn f_ => fn () => f_
+        ((mtx_get (heap_DBMEntry heap_int) (suc m) a2 (zero_nata, xc)) ()) ())
+        (fn x_e => (fn () => (dbm_le_int x_e (Le zero_inta)))))
+    true)
+ ()) ())
+ (fn xc =>
+   (fn () =>
+     (check_state a1 andalso ((x orelse xa) andalso (xb andalso xc)))))))))))
+      (fn a =>
+        (fn f => f ()) ((fn f_ => fn () => f_
+                          (let
+                             val (l, s) = a;
+                           in
+                             (fn f_ => fn () => f_
+                               ((array_unfreeze (heap_DBMEntry heap_int) s) ())
+                               ())
+                               (fn sa => (fn () => (id l, sa)))
+                           end
+                          ()) ())
+                         (fn xi =>
+                           (fn () => let
+                                       val ((aa, b), _) = xi;
+                                     in
+                                       hd_of_formulai equal_nat formula aa b
+                                     end))))
+      (fn k =>
+        ahm_lookup (equal_proda (equal_list equal_nat) (equal_list equal_int))
+          (bounded_hashcode_nat
+            (hashable_prod (hashable_list hashable_nat)
+              (hashable_list hashable_int)))
+          k mi)
+      (id ((fn f => f ()) (fn () =>
+                            (l_0, map (the o map_of equal_nat s_0)
+                                    (upt zero_nata n_vsa)))))
+      ((fn f => f ()) ((fn f_ => fn () => f_ (init_dbm ()) ())
+                        (array_freeze (heap_DBMEntry heap_int))))
+  end;
+
+fun certificate_checker_pre l_list m_list broadcast bounds automata m num_states
+  num_actions k l_0 s_0 formula =
+  let
+    val _ = Timing.start_timer ();
+    val check1 =
+      simple_Network_Impl_nat_ceiling_start_state broadcast bounds automata m
+        num_states num_actions k l_0 s_0 formula;
+    val _ = Timing.save_time "Time to check ceiling";
+    val n_ps = size_list automata;
+    val n_vsa = n_vs bounds;
+    val states_ia = map (states_i automata) (upt zero_nata n_ps);
+    val _ = Timing.start_timer ();
+    val check2 =
+      list_all
+        (fn (l, s) =>
+          equal_nata (size_list l) n_ps andalso
+            (let
+               val d = minus_nata n_ps one_nata;
+             in
+               (if less_nat d n_ps
+                 then all_interval (equal_nat, interval_nat)
+                        (fn i =>
+                          member (ceq_nat, ccompare_nat) (nth l i)
+                            (nth states_ia i))
+                        zero_nata d
+                 else true)
+             end andalso
+              (equal_nata (size_list s) n_vsa andalso check_boundedi bounds s)))
+        l_list;
+    val _ = Timing.save_time "Time to check states";
+    val _ = Timing.start_timer ();
+    val n_sq = times_nata (suc m) (suc m);
+    val check3 =
+      list_all
+        (fn (_, a) => list_all (fn ma => equal_nata (size_list ma) n_sq) a)
+        m_list;
+    val _ = Timing.save_time "Time to check DBMs";
+    val check4 =
+      (case formula of EX _ => true | EG _ => false | AX _ => false
+        | AG _ => false | Leadsto (_, _) => false);
+  in
+    check1 andalso (check2 andalso (check3 andalso check4))
+  end;
+
+fun no_deadlock_certifier3 broadcast bounds automata m num_states num_actions
+  l_0 s_0 l_list m_list num_split =
+  let
+    val n_vsa = n_vs bounds;
+    val n_ps = size_list automata;
+    val invs =
+      Vector.fromList
+        (map (fn i =>
+               let
+                 val ma =
+                   default_map_of equal_nat []
+                     (snd (snd (snd (nth automata i))));
+                 val mb =
+                   Vector.fromList (map ma (upt zero_nata (num_states i)));
+               in
+                 mb
+               end)
+          (upt zero_nata n_ps));
+    val succsi = succs_impl broadcast bounds automata m num_actions n_ps invs;
+    val states_ia = map (states_i automata) (upt zero_nata n_ps);
+    val check_states =
+      (fn (l, s) =>
+        equal_nata (size_list l) n_ps andalso
+          let
+            val d = minus_nata n_ps one_nata;
+          in
+            (if less_nat d n_ps
+              then all_interval (equal_nat, interval_nat)
+                     (fn i =>
+                       member (ceq_nat, ccompare_nat) (nth l i)
+                         (nth states_ia i))
+                     zero_nata d
+              else true)
+          end andalso
+          (equal_nata (size_list s) n_vsa andalso check_boundedi bounds s));
+    val subsumption =
+      (fn asa => fn bs =>
+        not (all_interval (equal_nat, interval_nat)
+              (not o
+                (fn i =>
+                  dbm_lt_0
+                    (sub asa (plus_nata (plus_nata i (times_nata i m)) i))))
+              zero_nata m) orelse
+          array_all2 (times_nata (suc m) (suc m)) dbm_le_int asa bs);
+    val p_impl =
+      (fn (a1, a2) =>
+        (fn f_ => fn () => f_
+          ((imp_for_int zero_nata (plus_nata m one_nata) (fn a => (fn () => a))
+             (fn xc => fn _ =>
+               imp_for_int zero_nata (plus_nata m one_nata)
+                 (fn a => (fn () => a))
+                 (fn xf => fn _ =>
+                   imp_for_int zero_nata (plus_nata m one_nata)
+                     (fn a => (fn () => a))
+                     (fn xj => fn _ =>
+                       (fn f_ => fn () => f_
+                         ((mtx_get (heap_DBMEntry heap_int) (suc m) a2 (xc, xj))
+                         ()) ())
+                         (fn x_i =>
+                           (fn f_ => fn () => f_
+                             ((mtx_get (heap_DBMEntry heap_int) (suc m) a2
+                                (xc, xf))
+                             ()) ())
+                             (fn x =>
+                               (fn f_ => fn () => f_
+                                 ((mtx_get (heap_DBMEntry heap_int) (suc m) a2
+                                    (xf, xj))
+                                 ()) ())
+                                 (fn xa =>
+                                   (fn () =>
+                                     (dbm_le_int x_i (dbm_add_int x xa)))))))
+                     true)
+                 true)
+             true)
+          ()) ())
+          (fn x =>
+            (fn f_ => fn () => f_ ((check_diag_impl_int m a2) ()) ())
+              (fn xa =>
+                (fn f_ => fn () => f_
+                  ((imp_for_int zero_nata (plus_nata m one_nata)
+                     (fn a => (fn () => a))
+                     (fn xc => fn _ =>
+                       (fn f_ => fn () => f_
+                         ((mtx_get (heap_DBMEntry heap_int) (suc m) a2 (xc, xc))
+                         ()) ())
+                         (fn x_d => (fn () => (dbm_le_int x_d (Le zero_inta)))))
+                     true)
+                  ()) ())
+                  (fn xb =>
+                    (fn f_ => fn () => f_
+                      ((imp_for_int zero_nata (plus_nata m one_nata)
+                         (fn a => (fn () => a))
+                         (fn xc => fn _ =>
+                           (fn f_ => fn () => f_
+                             ((mtx_get (heap_DBMEntry heap_int) (suc m) a2
+                                (zero_nata, xc))
+                             ()) ())
+                             (fn x_e =>
+                               (fn () => (dbm_le_int x_e (Le zero_inta)))))
+                         true)
+                      ()) ())
+                      (fn xc =>
+                        (fn () =>
+                          (check_states a1 andalso
+                            ((x orelse xa) andalso (xb andalso xc)))))))));
+    val p =
+      (fn a =>
+        (fn f => f ()) ((fn f_ => fn () => f_
+                          (let
+                             val (l, s) = a;
+                           in
+                             (fn f_ => fn () => f_
+                               ((array_unfreeze (heap_DBMEntry heap_int) s) ())
+                               ())
+                               (fn sa => (fn () => (id l, sa)))
+                           end
+                          ()) ())
+                         p_impl));
+    val mi =
+      hashmap_of_list
+        (equal_prod (equal_list equal_nat) (equal_list equal_int),
+          hashable_prod (hashable_list hashable_nat)
+            (hashable_list hashable_int))
+        (map (fn (k, dbms) => (k, map Vector.fromList dbms)) m_list);
+    val init_dbm =
+      amtx_dflt (heap_DBMEntry heap_int) (suc m) (suc m) (Le zero_inta);
+    val check_deadlock =
+      let
+        val n_psa = n_ps;
+        val invsa =
+          Vector.fromList
+            (map (fn i =>
+                   let
+                     val ma =
+                       default_map_of equal_nat []
+                         (snd (snd (snd (nth automata i))));
+                     val mb =
+                       Vector.fromList (map ma (upt zero_nata (num_states i)));
+                   in
+                     mb
+                   end)
+              (upt zero_nata n_psa));
+        val inv_fun =
+          (fn (l, _) =>
+            maps (fn i => sub (sub invsa i) (nth l i)) (upt zero_nata n_psa));
+        val trans_impl =
+          let
+            val trans_mapa = trans_map automata;
+            val trans_i_map =
+              (fn i => fn j =>
+                map_filter
+                  (fn a =>
+                    (case a of (_, (_, (In _, (_, _)))) => NONE
+                      | (_, (_, (Out _, (_, _)))) => NONE
+                      | (b, (g, (Sil aa, (ma, l)))) =>
+                        SOME (b, (g, (aa, (ma, l))))))
+                  (trans_mapa i j));
+            val int_trans_from_loc_impl =
+              (fn pa => fn l => fn la => fn s =>
+                let
+                  val a = trans_i_map pa l;
+                in
+                  map_filter
+                    (fn (b, (g, (aa, (f, (r, lb))))) =>
+                      let
+                        val sa = mk_updsi s f;
+                      in
+                        (if bvali (equal_int, linorder_int) s b andalso
+                              check_boundedi bounds sa
+                          then SOME (g, (Internal aa,
+  (r, (list_update la pa lb, sa))))
+                          else NONE)
+                      end)
+                    a
+                end);
+            val int_trans_from_vec_impl =
+              (fn pairs => fn l => fn s =>
+                maps (fn (pa, la) => int_trans_from_loc_impl pa la l s) pairs);
+            val int_trans_from_all_impl =
+              (fn l => fn s =>
+                maps (fn pa => int_trans_from_loc_impl pa (nth l pa) l s)
+                  (upt zero_nata n_psa));
+            val trans_out_map =
+              (fn i => fn j =>
+                map_filter
+                  (fn a =>
+                    (case a of (_, (_, (In _, (_, _)))) => NONE
+                      | (b, (g, (Out aa, (ma, l)))) =>
+                        SOME (b, (g, (aa, (ma, l))))
+                      | (_, (_, (Sil _, (_, _)))) => NONE))
+                  (trans_mapa i j));
+            val trans_in_map =
+              (fn i => fn j =>
+                map_filter
+                  (fn a =>
+                    (case a
+                      of (b, (g, (In aa, (ma, l)))) =>
+                        SOME (b, (g, (aa, (ma, l))))
+                      | (_, (_, (Out _, (_, _)))) => NONE
+                      | (_, (_, (Sil _, (_, _)))) => NONE))
+                  (trans_mapa i j));
+            val trans_out_broad_grouped =
+              (fn i => fn j =>
+                actions_by_statea num_actions
+                  (map_filter
+                    (fn a =>
+                      (case a of (_, (_, (In _, (_, _)))) => NONE
+                        | (b, (g, (Out aa, (ma, l)))) =>
+                          (if membera equal_nat broadcast aa
+                            then SOME (b, (g, (aa, (ma, l)))) else NONE)
+                        | (_, (_, (Sil _, (_, _)))) => NONE))
+                    (trans_mapa i j)));
+            val trans_in_broad_grouped =
+              (fn i => fn j =>
+                actions_by_statea num_actions
+                  (map_filter
+                    (fn a =>
+                      (case a
+                        of (b, (g, (In aa, (ma, l)))) =>
+                          (if membera equal_nat broadcast aa
+                            then SOME (b, (g, (aa, (ma, l)))) else NONE)
+                        | (_, (_, (Out _, (_, _)))) => NONE
+                        | (_, (_, (Sil _, (_, _)))) => NONE))
+                    (trans_mapa i j)));
+            val broad_trans_impl =
+              (fn (l, s) =>
+                let
+                  val pairs = get_committed broadcast bounds automata l;
+                  val ina =
+                    map (fn pa => trans_in_broad_grouped pa (nth l pa))
+                      (upt zero_nata n_psa);
+                  val out =
+                    map (fn pa => trans_out_broad_grouped pa (nth l pa))
+                      (upt zero_nata n_psa);
+                  val inb =
+                    map (map (filter
+                               (fn (b, _) =>
+                                 bvali (equal_int, linorder_int) s b)))
+                      ina;
+                  val outa =
+                    map (map (filter
+                               (fn (b, _) =>
+                                 bvali (equal_int, linorder_int) s b)))
+                      out;
+                in
+                  (if null pairs
+                    then maps (fn a =>
+                                maps (fn pa =>
+                                       let
+ val outs = nth (nth outa pa) a;
+                                       in
+ (if null outs then []
+   else let
+          val combs = make_combs broadcast bounds automata pa a inb;
+          val outsa = map (fn aa => (pa, aa)) outs;
+          val combsa =
+            (if null combs then map (fn x => [x]) outsa
+              else maps (fn x => map (fn aa => x :: aa) combs) outsa);
+          val init = ([], (Broad a, ([], (l, s))));
+        in
+          compute_upds_impl bounds init combsa
+        end)
+                                       end)
+                                  (upt zero_nata n_psa))
+                           (upt zero_nata num_actions)
+                    else maps (fn a =>
+                                let
+                                  val ins_committed =
+                                    map_filter
+                                      (fn (pa, _) =>
+(if not (null (nth (nth inb pa) a)) then SOME pa else NONE))
+                                      pairs;
+                                  val always_committed =
+                                    less_nat one_nata (size_list ins_committed);
+                                in
+                                  maps (fn pa =>
+ let
+   val outs = nth (nth outa pa) a;
+ in
+   (if null outs then []
+     else (if not always_committed andalso
+                ((equal_lista equal_nat ins_committed [pa] orelse
+                   null ins_committed) andalso
+                  not (list_ex (fn (q, _) => equal_nata q pa) pairs))
+            then []
+            else let
+                   val combs = make_combs broadcast bounds automata pa a inb;
+                   val outsa = map (fn aa => (pa, aa)) outs;
+                   val combsa =
+                     (if null combs then map (fn x => [x]) outsa
+                       else maps (fn x => map (fn aa => x :: aa) combs) outsa);
+                   val init = ([], (Broad a, ([], (l, s))));
+                 in
+                   compute_upds_impl bounds init combsa
+                 end))
+ end)
+                                    (upt zero_nata n_psa)
+                                end)
+                           (upt zero_nata num_actions))
+                end);
+            val bin_trans_impl =
+              (fn (l, s) =>
+                let
+                  val pairs = get_committed broadcast bounds automata l;
+                  val ina =
+                    all_actions_by_state broadcast bounds automata num_actions
+                      trans_in_map l;
+                  val out =
+                    all_actions_by_state broadcast bounds automata num_actions
+                      trans_out_map l;
+                in
+                  (if null pairs
+                    then maps (fn a =>
+                                pairs_by_action_impl bounds l s (nth out a)
+                                  (nth ina a))
+                           (bin_actions broadcast num_actions)
+                    else let
+                           val in2 =
+                             all_actions_from_vec num_actions trans_in_map
+                               pairs;
+                           val out2 =
+                             all_actions_from_vec num_actions trans_out_map
+                               pairs;
+                         in
+                           maps (fn a =>
+                                  pairs_by_action_impl bounds l s (nth out a)
+                                    (nth in2 a))
+                             (bin_actions broadcast num_actions) @
+                             maps (fn a =>
+                                    pairs_by_action_impl bounds l s (nth out2 a)
+                                      (nth ina a))
+                               (bin_actions broadcast num_actions)
+                         end)
+                end);
+            val int_trans_impl =
+              (fn (l, s) =>
+                let
+                  val pairs = get_committed broadcast bounds automata l;
+                in
+                  (if null pairs then int_trans_from_all_impl l s
+                    else int_trans_from_vec_impl pairs l s)
+                end);
+          in
+            (fn st =>
+              int_trans_impl st @ bin_trans_impl st @ broad_trans_impl st)
+          end;
+      in
+        (fn ai => fn bi =>
+          (fn f_ => fn () => f_
+            ((imp_nfoldli (trans_impl ai) (fn _ => (fn () => true))
+               (fn xb => fn sigma =>
+                 (fn f_ => fn () => f_
+                   ((v_dbm_impl (linordered_cancel_ab_monoid_add_int, heap_int)
+                      m)
+                   ()) ())
+                   (fn x =>
+                     (fn f_ => fn () => f_
+                       ((abstr_FW_impl_int m (inv_fun (snd (snd (snd xb)))) x)
+                       ()) ())
+                       (fn xa =>
+                         (fn f_ => fn () => f_
+                           ((pre_reset_list_impl m xa (fst (snd (snd xb)))) ())
+                           ())
+                           (fn xc =>
+                             (fn f_ => fn () => f_
+                               ((abstr_FW_impl_int m (fst xb) xc) ()) ())
+                               (fn xd =>
+                                 (fn f_ => fn () => f_
+                                   ((abstr_FW_impl_int m (inv_fun ai) xd) ())
+                                   ())
+                                   (fn xe =>
+                                     (fn f_ => fn () => f_ ((down_impl_int m xe)
+                                       ()) ())
+                                       (fn x_c =>
+ (fn () => (x_c :: sigma)))))))))
+               [])
+            ()) ())
+            (fn x => dbm_subset_fed_impl m bi (op_list_rev x)))
+      end;
+    val check_deadlock1 =
+      (fn a =>
+        (fn f => f ()) ((fn f_ => fn () => f_
+                          (let
+                             val (l, s) = a;
+                           in
+                             (fn f_ => fn () => f_
+                               ((array_unfreeze (heap_DBMEntry heap_int) s) ())
+                               ())
+                               (fn sa => (fn () => (id l, sa)))
+                           end
+                          ()) ())
+                         (fn (l, ma) =>
+                           (fn f_ => fn () => f_ ((check_deadlock l ma) ()) ())
+                             (fn r => (fn () => (not r))))));
+  in
+    certify_unreachable_impl_pure
+      (fn x =>
+        (fn a => (fn f => f ()) a) o
+          (fn xs =>
+            let
+              val li = id x;
+            in
+              (fn f_ => fn () => f_
+                ((fold_map (array_unfreeze (heap_DBMEntry heap_int)) xs) ()) ())
+                (fn xsi =>
+                  (fn f_ => fn () => f_ ((succsi li xsi) ()) ())
+                    (fold_map
+                      (fn (lia, xsia) =>
+                        (fn f_ => fn () => f_
+                          ((fold_map (array_freeze (heap_DBMEntry heap_int))
+                             xsia)
+                          ()) ())
+                          (fn xsa => (fn () => (id lia, xsa))))))
+            end))
+      l_list subsumption (split_ka num_split m_list) p check_deadlock1
+      (fn k =>
+        ahm_lookup (equal_proda (equal_list equal_nat) (equal_list equal_int))
+          (bounded_hashcode_nat
+            (hashable_prod (hashable_list hashable_nat)
+              (hashable_list hashable_int)))
+          k mi)
+      (id ((fn f => f ()) (fn () =>
+                            (l_0, map (the o map_of equal_nat s_0)
+                                    (upt zero_nata n_vsa)))))
+      ((fn f => f ()) ((fn f_ => fn () => f_ (init_dbm ()) ())
+                        (array_freeze (heap_DBMEntry heap_int))))
+  end;
+
+fun certificate_checker3 num_split dc m_list broadcast bounds automata m
+  num_states num_actions k l_0 s_0 formula =
+  let
+    val l_list = map fst m_list;
+  in
+    (case certificate_checker_pre l_list m_list broadcast bounds automata m
+            num_states num_actions k l_0 s_0 formula
+      of true =>
+        (if dc
+          then no_deadlock_certifier3 broadcast bounds automata m num_states
+                 num_actions l_0 s_0 l_list m_list num_split
+          else unreachability_checker3 broadcast bounds automata m num_states
+                 num_actions l_0 s_0 formula l_list m_list num_split)
+      | false => false)
+  end;
 
 fun rename_check3 num_split dc broadcast bounds automata k l_0 s_0 formula m
   num_states num_actions renum_acts renum_vars renum_clocks renum_states
@@ -14457,50 +15163,6 @@ fun unreachability_checker2 broadcast bounds automata m num_states num_actions
         heap_prod (heap_list heap_nat) (heap_list heap_int))
       (heap_array (typerep_DBMEntry typerep_int)) fi pi copyi lei succsi l_0i
       s_0i (split_k num_split) l_list a
-  end;
-
-fun certificate_checker_pre l_list m_list broadcast bounds automata m num_states
-  num_actions k l_0 s_0 formula =
-  let
-    val _ = Timing.start_timer ();
-    val check1 =
-      simple_Network_Impl_nat_ceiling_start_state broadcast bounds automata m
-        num_states num_actions k l_0 s_0 formula;
-    val _ = Timing.save_time "Time to check ceiling";
-    val n_ps = size_list automata;
-    val n_vsa = n_vs bounds;
-    val states_ia = map (states_i automata) (upt zero_nata n_ps);
-    val _ = Timing.start_timer ();
-    val check2 =
-      list_all
-        (fn (l, s) =>
-          equal_nata (size_list l) n_ps andalso
-            (let
-               val d = minus_nata n_ps one_nata;
-             in
-               (if less_nat d n_ps
-                 then all_interval (equal_nat, interval_nat)
-                        (fn i =>
-                          member (ceq_nat, ccompare_nat) (nth l i)
-                            (nth states_ia i))
-                        zero_nata d
-                 else true)
-             end andalso
-              (equal_nata (size_list s) n_vsa andalso check_boundedi bounds s)))
-        l_list;
-    val _ = Timing.save_time "Time to check states";
-    val _ = Timing.start_timer ();
-    val n_sq = times_nata (suc m) (suc m);
-    val check3 =
-      list_all
-        (fn (_, a) => list_all (fn ma => equal_nata (size_list ma) n_sq) a)
-        m_list;
-    val _ = Timing.save_time "Time to check DBMs";
-    val check4 =
-      (case formula of EX _ => true | EG _ => false | AX _ => false
-        | AG _ => false | Leadsto (_, _) => false);
-  in
-    check1 andalso (check2 andalso (check3 andalso check4))
   end;
 
 fun no_deadlock_certifier2 broadcast bounds automata m num_states num_actions
@@ -24502,6 +25164,128 @@ fun check_numeric_ground_problem A_ p fluent_lo fluent_hi =
 
 val num_reach_formula : (nat, nat, string, inta) formulaa = reach_formula;
 
+fun num_mutex_snap_action a b =
+  let
+    val ua = app_snap at_start_spec at_end_spec upds a;
+    val ub = app_snap at_start_spec at_end_spec upds b;
+    val wa =
+      image (ceq_prod ceq_func (ceq_nexp equal_func equal_rat),
+              ccompare_prod ccompare_func
+                (ccompare_nexp ccompare_func ccompare_rat))
+        (ceq_func, ccompare_func, set_impl_func) fst
+        (set (ceq_prod ceq_func (ceq_nexp equal_func equal_rat),
+               ccompare_prod ccompare_func
+                 (ccompare_nexp ccompare_func ccompare_rat),
+               set_impl_prod set_impl_func set_impl_nexp)
+          ua);
+    val wb =
+      image (ceq_prod ceq_func (ceq_nexp equal_func equal_rat),
+              ccompare_prod ccompare_func
+                (ccompare_nexp ccompare_func ccompare_rat))
+        (ceq_func, ccompare_func, set_impl_func) fst
+        (set (ceq_prod ceq_func (ceq_nexp equal_func equal_rat),
+               ccompare_prod ccompare_func
+                 (ccompare_nexp ccompare_func ccompare_rat),
+               set_impl_prod set_impl_func set_impl_nexp)
+          ub);
+    val ra =
+      fold (sup_seta (ceq_func, ccompare_func))
+        (map (comp_fluents (ceq_func, ccompare_func, set_impl_func))
+           (app_snap at_start_spec at_end_spec n_pre a) @
+          map (nexp_fluents (ceq_func, ccompare_func, set_impl_func) o snd) ua)
+        (set_empty (ceq_func, ccompare_func) (of_phantom set_impl_funca));
+    val rb =
+      fold (sup_seta (ceq_func, ccompare_func))
+        (map (comp_fluents (ceq_func, ccompare_func, set_impl_func))
+           (app_snap at_start_spec at_end_spec n_pre b) @
+          map (nexp_fluents (ceq_func, ccompare_func, set_impl_func) o snd) ub)
+        (set_empty (ceq_func, ccompare_func) (of_phantom set_impl_funca));
+  in
+    not (set_eq (cenum_func, ceq_func, ccompare_func)
+          (inf_seta (ceq_func, ccompare_func) wa wb)
+          (set_empty (ceq_func, ccompare_func)
+            (of_phantom set_impl_funca))) orelse
+      (not (set_eq (cenum_func, ceq_func, ccompare_func)
+             (inf_seta (ceq_func, ccompare_func) wa rb)
+             (set_empty (ceq_func, ccompare_func)
+               (of_phantom set_impl_funca))) orelse
+        not (set_eq (cenum_func, ceq_func, ccompare_func)
+              (inf_seta (ceq_func, ccompare_func) wb ra)
+              (set_empty (ceq_func, ccompare_func)
+                (of_phantom set_impl_funca))))
+  end;
+
+fun mutex_effects a b = mutex_snap_actiona a b orelse num_mutex_snap_action a b;
+
+fun num_net_int_clocks p a =
+  map_filter
+    (fn x =>
+      (if mutex_effects a (AtStart x)
+        then SOME (act_to_start_clock_impl (fn xa => nameb (heada xa)) x)
+        else NONE))
+    (actions_spec p) @
+    map_filter
+      (fn x =>
+        (if mutex_effects a (AtEnd x)
+          then SOME (act_to_end_clock_impl (fn xa => nameb (heada xa)) x)
+          else NONE))
+      (actions_spec p);
+
+fun instant_trans_edge_num A_ p a =
+  let
+    val end_snap = AtEnd a;
+    val int_clocks =
+      map (fn x => GTa (x, zero_inta)) (num_net_int_clocks p end_snap) @
+        map (fn x => GEa (x, zero_inta)) (num_net_int_clocks p end_snap);
+    val guard = l_dur_impl a @ u_dur_impl a @ int_clocks;
+    val resets = [act_to_end_clock_impl (fn x => nameb (heada x)) a];
+  in
+    (starting_loc_impl,
+      (Eqa (Var planning_lock_impl, Const (one A_)),
+        (guard, (Sil "", ([], (resets, ending_loc_impl))))))
+  end;
+
+fun start_edge_num (A1_, A2_) B_ (C1_, C2_, C3_) p a =
+  let
+    val start_snap = AtStart a;
+    val guard =
+      map (fn x => GTa (x, zero B_)) (num_net_int_clocks p start_snap) @
+        map (fn x => GEa (x, zero B_)) (num_net_int_clocks p start_snap);
+    val not_locked_check =
+      map_filter
+        (fn x =>
+          (if not (membera equal_predicate
+                    (add_imp_list at_start_spec at_end_spec adds_spec
+                      start_snap)
+                    x)
+            then SOME (((fn v => Eqa (Var v, Const (zero A2_))) o
+                         prop_to_lock_impl namea)
+                        x)
+            else NONE))
+        (del_imp_list at_start_spec at_end_spec dels_spec start_snap);
+    val pre_check =
+      map ((fn v => Eqa (Var v, Const (one A1_))) o prop_to_var_impl namea)
+        (pre_imp_list at_start_spec at_end_spec pre_spec start_snap);
+    val var_check =
+      bexp_and_all
+        (Eqa (Var planning_lock_impl, Const (one A1_)) ::
+          not_locked_check @ pre_check);
+    val add_upds =
+      map ((fn v => (v, Const (one C1_))) o prop_to_var_impl namea)
+        (add_imp_list at_start_spec at_end_spec adds_spec start_snap);
+    val del_upds =
+      map ((fn v => (v, Const (zero C3_))) o prop_to_var_impl namea)
+        (del_imp_list at_start_spec at_end_spec dels_spec start_snap);
+    val upds =
+      (acts_active_impl,
+        Binop (plus C2_, Var acts_active_impl, Const (one C1_))) ::
+        del_upds @ add_upds;
+    val resets = [act_to_start_clock_impl (fn x => nameb (heada x)) a];
+  in
+    (off_loc_impl,
+      (var_check, (guard, (Sil "", (upds, (resets, starting_loc_impl))))))
+  end;
+
 fun fluent_to_name_spec x = name x;
 
 fun fluent_to_var_spec f = "fluent_" ^ fluent_to_name_spec f;
@@ -24524,7 +25308,7 @@ fun augment_edge_impl g u e =
 fun num_start_edge A_ p a =
   augment_edge_impl (num_pre_guard (at_start_spec a))
     (num_upd (at_start_spec a))
-    (start_edge (one_int, zero_int) A_ (one_int, plus_int, zero_int) p a);
+    (start_edge_num (one_int, zero_int) A_ (one_int, plus_int, zero_int) p a);
 
 fun num_end_edge a =
   augment_edge_impl (num_pre_guard (at_end_spec a)) (num_upd (at_end_spec a))
@@ -24533,8 +25317,28 @@ fun num_end_edge a =
 fun num_inv_guard a =
   bexp_and_all (map (comp_to_bexp fluent_to_var_spec const_to_int) (n_inv a));
 
+fun edge_3_num A_ (B1_, B2_, B3_) p a =
+  let
+    val end_snap = AtEnd a;
+    val int_clocks =
+      map (fn x => GTa (x, zero_inta)) (num_net_int_clocks p end_snap) @
+        map (fn x => GEa (x, zero_inta)) (num_net_int_clocks p end_snap);
+    val guard = l_dur_impl a @ u_dur_impl a @ int_clocks;
+    val upds =
+      map ((fn v =>
+             (v, Binop (plus B2_, Var v, Const (uminus B3_ (one B1_))))) o
+            prop_to_lock_impl namea)
+        (over_all_spec a);
+    val resets = [act_to_end_clock_impl (fn x => nameb (heada x)) a];
+  in
+    (running_loc_impl,
+      (Eqa (Var planning_lock_impl, Const (one A_)),
+        (guard, (Sil "", (upds, (resets, ending_loc_impl))))))
+  end;
+
 fun num_edge_3 (A1_, A2_, A3_) p a =
-  augment_edge_impl (num_inv_guard a) [] (edge_3 one_int (A1_, A2_, A3_) p a);
+  augment_edge_impl (num_inv_guard a) []
+    (edge_3_num one_int (A1_, A2_, A3_) p a);
 
 fun num_edge_2 (B1_, B2_) a =
   augment_edge_impl (num_inv_guard a) [] (edge_2 one_int (B1_, B2_) a);
@@ -24546,7 +25350,7 @@ fun num_action_to_automaton p a =
     val edges =
       [num_start_edge zero_int p a, num_edge_2 (one_int, plus_int) a,
         num_edge_3 (one_int, plus_int, uminus_int) p a, num_end_edge a,
-        instant_trans_edge one_int p a];
+        instant_trans_edge_num one_int p a];
     val invs = [];
   in
     (committed_locs, (urgent_locs, (edges, invs)))
