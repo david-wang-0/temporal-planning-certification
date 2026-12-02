@@ -11,7 +11,7 @@
      - numeric EFFECTS and numeric DURATION constraints ARE allowed and are kept.
 
    So this grounder does the TFD-style delete-relaxation of numeric PRECONDITIONS while
-   KEEPING numeric effects (cf. David's recipe):
+   KEEPING numeric effects:
      (1) instantiate each lifted temporal action schema over the objects (type-consistent,
          honouring subtypes) and substitute the parameters;
      (2) constant-fold ground (in)equalities (= o1 o2) by object identity -- dropping a
@@ -25,8 +25,8 @@
          objects into the name; redeclare the resulting 0-ary predicates + functions; empty the
          objects/constants.
 
-   UNVERIFIED and (for now) a full cross-product instantiation with no reachability pruning --
-   task #22b replaces that with datalog reachability via nemo. *)
+   UNVERIFIED; the instantiation is restricted to the parameter tuples that nemo finds reachable
+   (NemoReach), or is the full cross-product without nemo. *)
 
 structure Grounder =
 struct
@@ -362,9 +362,10 @@ struct
      Some domains give NON-integer durations (painter's domain_container: (= ?duration 15.004)
      alongside integer 4/5/6).  The integer-duration network builder rejects non-integer
      durations, so as a post-pass over the assembled ground actions we scale EVERY duration
-     constant uniformly by  K = lcm of all duration denominators  (15.004 = 15004/1000, the
-     others /1  =>  K = 1000  =>  x1000  ->  15004 / 4000 / 5000 / 6000).  Uniform scaling of
-     ALL durations preserves the temporal structure.
+     constant uniformly by  K = lcm of all duration denominators, each rational in lowest terms
+     (15.004 = 3751/250, the others /1  =>  K = 250  =>  x250  ->  3751 / 1000 / 1250 / 1500).
+     Uniform scaling of ALL durations preserves the temporal structure, provided no numeric
+     condition or effect mentions ?duration (those are not scaled).
 
      GATED: when every duration is already integer, K = 1 and the pass is a strict no-op
      (the actions list is returned untouched -- durations are never rebuilt when K = 1), so
@@ -399,7 +400,10 @@ struct
       | C.ExpExpr a       => nexp_dur_lcm k a
       | _                 => k)   (* DurationExpr, PiExpr, FunctionExpr: no constant leaf *)
 
-  (* multiply every ConstantExpr leaf by kK; NVar/FunctionExpr (fluent refs) left alone *)
+  (* multiply every ConstantExpr leaf by kK; NVar/FunctionExpr (fluent refs) left alone.
+     LIMITATION: this scales the expression's value by kK only for a single constant or a sum
+     of constants; a product of constants is scaled by kK^2, a quotient not at all.  Every
+     benchmark duration is a single constant after static folding. *)
   fun scale_nexp kK e =
     (case e of
         C.ConstantExpr r  =>

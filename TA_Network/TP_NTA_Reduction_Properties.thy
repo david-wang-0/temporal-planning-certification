@@ -1,6 +1,7 @@
 theory TP_NTA_Reduction_Properties
-  imports TP_NTA_Reduction_Happenings
+  imports TP_NTA_Reduction_Happenings "Provenance.Provenance"
 begin
+provenance human
 context tp_nta_reduction_correctness
 begin
 
@@ -165,15 +166,15 @@ lemma mutex_0_constraint_sat:
       and e_corr: "\<forall>a \<in> set actions. (t, at_end a) \<notin> planning_sem.plan_happ_seq \<or> h = at_end a \<longrightarrow> act_clock_pre_happ c act_to_end_clock a t"
     shows "c \<turnstile> map conv_ac (map (\<lambda>x. acconstraint.GT x 0) (net_int_clocks h))"
 proof -
-  have mutex_time: "mutex_effects h b \<Longrightarrow> 0 < planning_sem.exec_time b t" for b
+  have \<^marker>\<open>provenance ai\<close> mutex_time: "mutex_effects h b \<Longrightarrow> 0 < planning_sem.exec_time b t" for b
     using planning_sem.exec_time_and_separation_wrt[OF mutex_effects_sep_sem h_at_t] by blast
 
   { fix act
-    assume a: "act \<in> set actions" "mutex_effects h (at_start act)"
+    assume \<^marker>\<open>provenance ai_human\<close> a: "act \<in> set actions" "mutex_effects h (at_start act)"
     from mutex_time[OF a(2)]
     have "0 < planning_sem.exec_time (at_start act) t" by simp
     moreover
-    have "(t, at_start act) \<notin> planning_sem.plan_happ_seq \<or> h = at_start act" using a(2) h_at_t planning_sem.mutex_same_instant_is_same_wrt[OF mutex_effects_sep_sem] by blast
+    have \<^marker>\<open>provenance ai_human\<close> "(t, at_start act) \<notin> planning_sem.plan_happ_seq \<or> h = at_start act" using a(2) h_at_t planning_sem.mutex_same_instant_is_same_wrt[OF mutex_effects_sep_sem] by blast
     ultimately
     have "0 < c (act_to_start_clock act)" using s_corr act_clock_pre_happ_def a(1) by simp
     hence "c \<turnstile>\<^sub>a conv_ac (acconstraint.GT (act_to_start_clock act) 0)"
@@ -188,15 +189,15 @@ proof -
     subgoal for x act
       apply (erule ssubst[of x])
       apply (rule 1)
-      by simp_all
+      by \<^marker>\<open>provenance ai\<close> simp_all
     done
   moreover
   { fix act
-    assume a: "act \<in> set actions" "mutex_effects h (at_end act)"
+    assume \<^marker>\<open>provenance ai_human\<close> a: "act \<in> set actions" "mutex_effects h (at_end act)"
     from mutex_time[OF a(2)]
     have "0 < planning_sem.exec_time (at_end act) t" by simp
     moreover
-    have "(t, at_end act) \<notin> planning_sem.plan_happ_seq \<or> h = at_end act" using a(2) h_at_t planning_sem.mutex_same_instant_is_same_wrt[OF mutex_effects_sep_sem] by blast
+    have \<^marker>\<open>provenance ai_human\<close> "(t, at_end act) \<notin> planning_sem.plan_happ_seq \<or> h = at_end act" using a(2) h_at_t planning_sem.mutex_same_instant_is_same_wrt[OF mutex_effects_sep_sem] by blast
     ultimately
     have "0 < c (act_to_end_clock act)" using e_corr act_clock_pre_happ_def clock_cons_unique a(1) by simp
     hence "c \<turnstile>\<^sub>a conv_ac (acconstraint.GT (act_to_end_clock act) 0)"
@@ -211,7 +212,7 @@ proof -
     subgoal for x act
       apply (erule ssubst[of x])
       apply (rule 2)
-      by simp_all
+      by \<^marker>\<open>provenance ai\<close> simp_all
     done
   ultimately
   show ?thesis 
@@ -226,14 +227,14 @@ lemma mutex_eps_constraint_sat:
       and e_corr: "\<forall>a \<in> set actions. (t, at_end a) \<notin> planning_sem.plan_happ_seq \<or> h = at_end a \<longrightarrow> act_clock_pre_happ c act_to_end_clock a t"
     shows "c \<turnstile> map conv_ac (map (\<lambda>x. acconstraint.GE x \<epsilon>) (net_int_clocks h))"
 proof -
-  have mutex_time: "mutex_effects h b \<Longrightarrow> rat_of_int \<epsilon> \<le> planning_sem.exec_time b t" for b
+  have \<^marker>\<open>provenance ai\<close> mutex_time: "mutex_effects h b \<Longrightarrow> rat_of_int \<epsilon> \<le> planning_sem.exec_time b t" for b
     using planning_sem.exec_time_and_separation_wrt[OF mutex_effects_sep_sem h_at_t] by blast
 
   { fix act
-    assume a: "act \<in> set actions" "mutex_effects h (at_start act)"
+    assume \<^marker>\<open>provenance ai_human\<close> a: "act \<in> set actions" "mutex_effects h (at_start act)"
     from mutex_time[OF a(2)]
     have x: "rat_of_int \<epsilon> \<le> planning_sem.exec_time (at_start act) t" by simp
-    have c: "(t, at_start act) \<notin> planning_sem.plan_happ_seq \<or> h = at_start act" using a(2) h_at_t planning_sem.mutex_same_instant_is_same_wrt[OF mutex_effects_sep_sem] by blast
+    have \<^marker>\<open>provenance ai_human\<close> c: "(t, at_start act) \<notin> planning_sem.plan_happ_seq \<or> h = at_start act" using a(2) h_at_t planning_sem.mutex_same_instant_is_same_wrt[OF mutex_effects_sep_sem] by blast
     have "real_of_rat (rat_of_int \<epsilon>) \<le> c (act_to_start_clock act)"
       using s_corr[THEN bspec, OF a(1), THEN mp, OF c, simplified]
       using x of_rat_less_eq unfolding act_clock_pre_happ_def
@@ -249,14 +250,14 @@ proof -
     subgoal for x act
       apply (erule ssubst[of x])
       apply (rule 1)
-      by simp_all
+      by \<^marker>\<open>provenance ai\<close> simp_all
     done
   moreover
   { fix act
-    assume a: "act \<in> set actions" "mutex_effects h (at_end act)"
+    assume \<^marker>\<open>provenance ai_human\<close> a: "act \<in> set actions" "mutex_effects h (at_end act)"
     from mutex_time[OF a(2)]
     have x: "rat_of_int \<epsilon> \<le> planning_sem.exec_time (at_end act) t" by simp
-    have c: "(t, at_end act) \<notin> planning_sem.plan_happ_seq \<or> h = at_end act" using a(2) h_at_t planning_sem.mutex_same_instant_is_same_wrt[OF mutex_effects_sep_sem] by blast
+    have \<^marker>\<open>provenance ai_human\<close> c: "(t, at_end act) \<notin> planning_sem.plan_happ_seq \<or> h = at_end act" using a(2) h_at_t planning_sem.mutex_same_instant_is_same_wrt[OF mutex_effects_sep_sem] by blast
     have "real_of_rat (rat_of_int \<epsilon>) \<le> c (act_to_end_clock act)"
       using e_corr[THEN bspec, OF a(1), THEN mp, OF c, simplified]
       using x of_rat_less_eq unfolding act_clock_pre_happ_def
@@ -273,7 +274,7 @@ proof -
     subgoal for x act
       apply (erule ssubst[of x])
       apply (rule 2)
-      by simp_all
+      by \<^marker>\<open>provenance ai\<close> simp_all
     done
   ultimately
   show ?thesis 
@@ -561,7 +562,7 @@ lemma Lv_conds_maintained:
   shows "Lv_conds L' v'"
   using assms unfolding Lv_conds_def by simp
 
-lemma happening_invs_maintained:
+lemma \<^marker>\<open>provenance ai_human\<close> happening_invs_maintained:
   assumes "happening_invs n (L, v, c)"
       and clock: 
           "\<forall>i<length actions. is_ending_index (planning_sem.time_index n) i \<longrightarrow> c' (act_to_start_clock (actions ! i))  = c (act_to_start_clock (actions ! i))"
@@ -621,7 +622,7 @@ lemma start_start_invs_maintained:
           "(\<forall>ia<length actions. is_ending_index (planning_sem.time_index i) ia \<longrightarrow> L' ! Suc ia = L ! Suc ia)"
           "(\<forall>ia<length actions. is_instant_index (planning_sem.time_index i) ia \<longrightarrow> L' ! Suc ia = L ! Suc ia)"
   shows "start_start_invs i (L', v', c')"
-  using assms unfolding start_start_invs_def Let_def by (auto split: prod.splits)
+  using \<^marker>\<open>provenance ai_human\<close> assms unfolding start_start_invs_def Let_def by (auto split: prod.splits)
 
 lemma end_end_invs_maintained:
   assumes "end_end_invs i (L, v, c)"

@@ -2,11 +2,13 @@ theory TP_NTA_Reduction_Defs
   imports Temporal_Planning_Semantics.Temporal_Plans_Lemmas
       Temporal_Planning_Semantics.Temporal_Plans_Code
       Munta_Model_Checker.Simple_Network_Language_Model_Checking
-      Munta_Base.Error_List_Monad
+      Munta_Base.Error_List_Monad "Provenance.Provenance"
 
 begin
+provenance human
 section \<open>Abstract definition of reduction\<close>
 
+provenance ai_human
 text \<open>Abstract definition of the reduction from a temporal planning problem to a Munta timed-automata
 network. Time is hardcoded as \<open>int\<close> (following Wimmer, who interprets the network over the reals, which
 satisfy the time-class assumptions); the locale structure mirrors the temporal-planning locales, with
@@ -30,10 +32,12 @@ of the instants (which can yield fewer transitions while model-checking). When a
 incremented, the invariant propositions must be checked true -- otherwise one could be false, never
 explicitly set false during execution, and still fail to hold.\<close>
 
+provenance human
 fun bexp_and_all::"('a, 'b) bexp list \<Rightarrow> ('a, 'b) bexp" where
 "bexp_and_all [] = bexp.true" |
 "bexp_and_all (x#xs) = bexp.and x (bexp_and_all xs)"
 
+provenance ai
 text \<open>Encoders from the abstract numeric syntax into the Munta expression and
 boolean-expression languages, parameterised by a fluent-naming map \<open>fv\<close> and a
 value-to-int map \<open>ci\<close> -- the bounded-integer boundary, where rational constants land on \<open>int\<close>
@@ -55,6 +59,7 @@ fun comp_to_bexp :: "('n \<Rightarrow> String.literal) \<Rightarrow> ('r \<Right
 | "comp_to_bexp fv ci (Comp Clt a b) = bexp.lt (nexp_to_exp fv ci a) (nexp_to_exp fv ci b)"
 | "comp_to_bexp fv ci (Comp Cgt a b) = bexp.gt (nexp_to_exp fv ci a) (nexp_to_exp fv ci b)"
 
+provenance human
 locale type_naming =
   fixes mem_to_name:: "'ty \<Rightarrow> String.literal"
 
@@ -71,6 +76,7 @@ lemma b:
 lemmas names_unique = a b
 end
 
+provenance ai_human
 locale tp_nta_reduction_defs = temp_planning_problem_list_impl_int
   at_start at_end over_all lower upper pre adds dels init goal \<epsilon> props actions
   for init :: "'proposition list"
@@ -90,6 +96,7 @@ locale tp_nta_reduction_defs = temp_planning_problem_list_impl_int
     and prop_to_name :: "'proposition \<Rightarrow> String.literal"
     and mutex_effects :: "'snap_action \<Rightarrow> 'snap_action \<Rightarrow> bool"
 begin
+provenance human
 
 definition "prop_to_var p \<equiv> STR ''var_'' + prop_to_name p"
 definition "prop_to_lock p \<equiv> STR ''lock_'' + prop_to_name p"
@@ -150,11 +157,13 @@ definition
   
 
 subsection \<open>Automata for individual actions\<close>
+provenance ai
 text \<open>The interference relation \<open>mutex_effects\<close> is a parameter: the clocks of the snap actions
 interfering with \<open>s\<close> guard \<open>s\<close>, so that interfering snap actions are \<open>\<epsilon>\<close>-separated. The propositional
 reduction instantiates it with @{const action_defs.mutex_snap_action} (\<open>tp_nta_reduction_defs'\<close>); the
 numeric reduction additionally guards numerically interfering snap actions.\<close>
 
+provenance human
 definition net_int_clocks::"'snap_action \<Rightarrow> String.literal list" where
 "net_int_clocks s \<equiv>
 let 
@@ -166,8 +175,10 @@ in
   start_clocks @ end_clocks
 "
 
+provenance ai_human
 text \<open>The transition from the \<open>off\<close> location (action inactive) to the location for the instant the
 action starts.\<close>
+provenance human
 definition start_edge::"'action \<Rightarrow> nat \<times> (String.literal, int) Simple_Expressions.bexp \<times> (String.literal, int) acconstraint list \<times> String.literal act \<times> (String.literal \<times> (String.literal, int) exp) list \<times> String.literal list \<times> nat" where
 "start_edge a \<equiv> 
 let 
@@ -225,10 +236,12 @@ in
   (running_loc, pl_is_1, guard, Sil (STR ''''), upds , resets, ending_loc)
 "
 
+provenance ai_human
 text \<open>Checking that no interfering snap-action is starting is done with the clock constraints. It is
 enough to check that the end does not interfere with the start: interference is symmetric (assumption
 \<open>mutex_effects_sym\<close> of \<open>tp_nta_reduction_model_checking\<close>) and the start clock has already been
 reset.\<close>
+provenance human
 definition instant_trans_edge::"'action 
   \<Rightarrow> nat 
     \<times> (String.literal, int) Simple_Expressions.bexp 
@@ -251,8 +264,10 @@ in
   (starting_loc, pl_is_1, guard, Sil (STR ''''), [], resets, ending_loc)
 "
 
+provenance ai_human
 text \<open>The not-locked check applies only to deletions that are not immediately overwritten by
 additions.\<close>
+provenance human
 definition end_edge::"'action \<Rightarrow> nat \<times> (String.literal, int) Simple_Expressions.bexp \<times> (String.literal, int) acconstraint list \<times> String.literal act \<times> (String.literal \<times> (String.literal, int) exp) list \<times> String.literal list \<times> nat" where
 "end_edge a \<equiv> 
 let 
@@ -408,7 +423,7 @@ definition timed_automaton_net::"
 definition "net_broadcast::String.literal list \<equiv> []"
 abbreviation "net_bounds::(String.literal \<times> int \<times> int) list \<equiv> all_vars"
 abbreviation "net_automata \<equiv> timed_automaton_net"
-abbreviation "urge \<equiv> urge_clock"
+abbreviation \<^marker>\<open>provenance ai\<close> "urge \<equiv> urge_clock"
 definition "reach_formula::(nat, nat, String.literal, int) Simple_Network_Language_Model_Checking.formula \<equiv> formula.EX (sexp.loc 0 goal_loc)"
 definition "init_vars::(String.literal \<times> int) list \<equiv> map (map_prod id fst) all_vars"
 definition "init_locs::nat list \<equiv> init_loc # map (\<lambda>x. off_loc) actions"
@@ -420,11 +435,13 @@ lemma length_net_automata: "length net_automata = Suc (length actions)"
 end
 
 
+provenance ai
 text \<open>The primed reduction layer (on \<open>temp_planning_problem_list_impl_int'\<close>): its
 \<open>reduction_ref_impl\<close> sublocale instantiates the unprimed reduction on the restricted problem, with
 the propositional interference relation @{const action_defs.mutex_snap_action} of the restricted
 problem as \<open>mutex_effects\<close>. (The numeric primed layer does not go through this locale, so it can
 instantiate \<open>mutex_effects\<close> differently.)\<close>
+provenance human
 locale tp_nta_reduction_defs' = temp_planning_problem_list_impl_int'
   at_start at_end over_all lower upper pre adds dels init goal \<epsilon> props actions
   for init :: "'proposition list"
@@ -443,6 +460,7 @@ locale tp_nta_reduction_defs' = temp_planning_problem_list_impl_int'
     and act_to_name :: "'action \<Rightarrow> String.literal"
     and prop_to_name :: "'proposition \<Rightarrow> String.literal"
 begin
+provenance ai_human
 sublocale reduction_ref_impl: tp_nta_reduction_defs 
   "rat_impl.list_inter props init" 
   "rat_impl.list_inter props goal"
@@ -450,6 +468,6 @@ sublocale reduction_ref_impl: tp_nta_reduction_defs
   rat_impl.pre_imp_restr_list rat_impl.add_imp_list rat_impl.del_imp_list
   \<epsilon> props actions act_to_name prop_to_name
   rat_imp'.prob_list_impl.set_impl.mutex_snap_action
-  by unfold_locales
+  by \<^marker>\<open>provenance human\<close> unfold_locales
 end
 end
