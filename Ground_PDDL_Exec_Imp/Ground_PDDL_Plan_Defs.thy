@@ -2,7 +2,7 @@ theory Ground_PDDL_Plan_Defs
   imports
     Ground_PDDL_Problem_Defs
     "Discrete_Temporal_Planning.Temporal_State_Sequence_Semantics"
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance ai
 

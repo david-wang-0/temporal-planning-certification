@@ -1,5 +1,5 @@
 theory Temporal_Plans
-  imports Temporal_Planning_Common.TP_Utils "Difference_Bound_Matrices.DBM" "Provenance.Provenance"
+  imports Temporal_Planning_Common.TP_Utils "Difference_Bound_Matrices.DBM" "AI_Provenance.Provenance"
 begin
 provenance human
 

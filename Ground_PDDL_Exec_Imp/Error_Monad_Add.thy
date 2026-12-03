@@ -6,7 +6,7 @@ theory Error_Monad_Add
 imports
   "Certification_Monads.Check_Monad"
   "Show.Show_Instances"
-  "Provenance.Provenance"
+  "AI_Provenance.Provenance"
 begin
 provenance human
   (* General-purpose; could live in a library theory. *)

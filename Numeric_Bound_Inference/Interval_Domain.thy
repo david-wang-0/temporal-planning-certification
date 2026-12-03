@@ -40,7 +40,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *)
 
 theory Interval_Domain
-  imports Main "HOL-Library.Extended" "HOL-Library.While_Combinator" "Provenance.Provenance"
+  imports Main "HOL-Library.Extended" "HOL-Library.While_Combinator" "AI_Provenance.Provenance"
 begin
 provenance ai
 

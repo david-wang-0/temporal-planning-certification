@@ -11,7 +11,7 @@ theory PDDL_Checker_Common
     "HOL-Library.While_Combinator"
     "HOL-Library.Mapping"
     "HOL-Library.Tree"
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance human
 

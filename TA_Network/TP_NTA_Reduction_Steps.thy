@@ -1,5 +1,5 @@
 theory TP_NTA_Reduction_Steps
-  imports TP_NTA_Reduction_Properties "Provenance.Provenance"
+  imports TP_NTA_Reduction_Properties "AI_Provenance.Provenance"
 begin
 provenance human
 context tp_nta_reduction_correctness

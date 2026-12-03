@@ -3,7 +3,7 @@ theory Check_Unsolvability
     Ground_PDDL_NTA_Reduction_Impl
     "Show.Shows_Literal"
     Munta_Certificate_Checker.Simple_Network_Language_Certificate_Code
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance ai
 

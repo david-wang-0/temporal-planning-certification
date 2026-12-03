@@ -1,5 +1,5 @@
 theory Ground_PDDL_NTA_Reduction_Correctness
-imports Ground_PDDL_Plan_Reduction "TP_NTA_Reduction.TP_NTA_Reduction_Correctness" "Provenance.Provenance"
+imports Ground_PDDL_Plan_Reduction "TP_NTA_Reduction.TP_NTA_Reduction_Correctness" "AI_Provenance.Provenance"
 begin
 provenance human
 

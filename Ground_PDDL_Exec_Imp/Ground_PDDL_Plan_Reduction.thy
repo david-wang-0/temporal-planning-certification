@@ -1,5 +1,5 @@
 theory Ground_PDDL_Plan_Reduction
-  imports Ground_PDDL_Plan_Defs Ground_PDDL_Problem_Reduction "Provenance.Provenance"
+  imports Ground_PDDL_Plan_Defs Ground_PDDL_Problem_Reduction "AI_Provenance.Provenance"
 begin
 provenance human
 

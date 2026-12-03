@@ -2,7 +2,7 @@ theory TP_NTA_Reduction_Numeric_Bounds
   imports
     TP_NTA_Reduction_Correctness_Numeric
     TP_NTA_Reduction_Numeric_Model_Checking
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance ai
 

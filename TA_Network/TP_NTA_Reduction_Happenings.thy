@@ -1,5 +1,5 @@
 theory TP_NTA_Reduction_Happenings
-  imports TP_NTA_Reduction_Edges "Provenance.Provenance"
+  imports TP_NTA_Reduction_Edges "AI_Provenance.Provenance"
 begin
 provenance human
 context tp_nta_reduction_correctness

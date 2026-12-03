@@ -1,5 +1,5 @@
 theory TP_NTA_Reduction_Utils
-  imports TP_NTA_Reduction_Model_Checking "Provenance.Provenance"
+  imports TP_NTA_Reduction_Model_Checking "AI_Provenance.Provenance"
 begin
 provenance ai
 

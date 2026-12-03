@@ -2,7 +2,7 @@
 theory NTA_Temp_Planning_Sem
   imports Temporal_Planning_Semantics.Temporal_Plans_Instances
           Temporal_Planning_Semantics.Temporal_Plans_Lemmas
-          "HOL-Library.Multiset" "Provenance.Provenance"
+          "HOL-Library.Multiset" "AI_Provenance.Provenance"
 begin
 provenance human
 

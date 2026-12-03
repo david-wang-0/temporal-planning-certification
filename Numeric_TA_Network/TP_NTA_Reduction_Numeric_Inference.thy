@@ -2,7 +2,7 @@ theory TP_NTA_Reduction_Numeric_Inference
   imports
     TP_NTA_Reduction_Numeric_Bounds
     Numeric_Bound_Inference.Numeric_Bound_Inference_Extract
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance ai
 

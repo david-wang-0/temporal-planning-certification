@@ -1,7 +1,7 @@
 theory Ground_PDDL_NTA_Reduction_Impl
   imports Ground_PDDL_NTA_Reduction_Correctness
     Temporal_Continuous_Reduction_Free
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance human
 

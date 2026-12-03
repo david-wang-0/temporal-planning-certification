@@ -2,7 +2,7 @@ theory TP_NTA_Reduction_Defs
   imports Temporal_Planning_Semantics.Temporal_Plans_Lemmas
       Temporal_Planning_Semantics.Temporal_Plans_Code
       Munta_Model_Checker.Simple_Network_Language_Model_Checking
-      Munta_Base.Error_List_Monad "Provenance.Provenance"
+      Munta_Base.Error_List_Monad "AI_Provenance.Provenance"
 
 begin
 provenance human

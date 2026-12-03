@@ -3,7 +3,7 @@ theory Ground_PDDL_Numeric_NTA_Reduction_Correctness
     PDDL_TP_Reduction.Ground_PDDL_NTA_Reduction_Correctness
     Ground_PDDL_Numeric_Problem_Defs
     "TP_NTA_Reduction_Numeric.TP_NTA_Reduction_Correctness_Numeric"
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance ai
 

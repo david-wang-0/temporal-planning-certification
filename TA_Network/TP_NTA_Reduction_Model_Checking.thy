@@ -1,7 +1,7 @@
 theory TP_NTA_Reduction_Model_Checking
   imports TP_NTA_Reduction_Defs
           NTA_Temp_Planning_Sem
-          "Provenance.Provenance"
+          "AI_Provenance.Provenance"
 begin
 provenance human
 

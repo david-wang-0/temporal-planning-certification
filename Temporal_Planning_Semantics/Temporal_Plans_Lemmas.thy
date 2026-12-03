@@ -1,5 +1,5 @@
 theory Temporal_Plans_Lemmas
-  imports Temporal_Plans_Instances Temporal_Planning_Common.ListMisc "Provenance.Provenance"
+  imports Temporal_Plans_Instances Temporal_Planning_Common.ListMisc "AI_Provenance.Provenance"
 begin
 provenance human
 

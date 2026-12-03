@@ -1,5 +1,5 @@
 theory Numeric_Unsolvability_Code_Compile
-  imports Numeric_Unsolvability_Export "Provenance.Provenance"
+  imports Numeric_Unsolvability_Export "AI_Provenance.Provenance"
 begin
 provenance ai_human
 

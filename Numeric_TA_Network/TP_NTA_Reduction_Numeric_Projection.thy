@@ -1,5 +1,5 @@
 theory TP_NTA_Reduction_Numeric_Projection
-  imports TP_NTA_Reduction_Numeric_Edges "Provenance.Provenance"
+  imports TP_NTA_Reduction_Numeric_Edges "AI_Provenance.Provenance"
 begin
 provenance ai
 

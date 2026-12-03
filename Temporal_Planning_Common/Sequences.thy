@@ -1,5 +1,5 @@
 theory Sequences
-  imports TP_Utils "Provenance.Provenance"
+  imports TP_Utils "AI_Provenance.Provenance"
 begin
 provenance human
 

@@ -2,7 +2,7 @@ theory Numeric_Unsolvability_Export
   imports
     "PDDL_TP_Reduction.Check_Unsolvability"
     Ground_PDDL_Numeric_Code_Export
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance ai
 

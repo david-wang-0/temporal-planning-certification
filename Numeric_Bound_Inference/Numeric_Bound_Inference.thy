@@ -1,5 +1,5 @@
 theory Numeric_Bound_Inference
-  imports Interval_Domain "Provenance.Provenance"
+  imports Interval_Domain "AI_Provenance.Provenance"
 begin
 provenance ai
 

@@ -1,5 +1,5 @@
 theory Numeric_Bound_Inference_Extract
-  imports Numeric_Bound_Inference_Guards "Provenance.Provenance"
+  imports Numeric_Bound_Inference_Guards "AI_Provenance.Provenance"
 begin
 provenance ai
 

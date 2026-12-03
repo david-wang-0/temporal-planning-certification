@@ -1,5 +1,5 @@
 theory Numeric_Bound_Inference_Threshold
-  imports Numeric_Bound_Inference "Provenance.Provenance"
+  imports Numeric_Bound_Inference "AI_Provenance.Provenance"
 begin
 provenance ai
 

@@ -1,5 +1,5 @@
 theory Ground_PDDL_Numeric_Code_Export
-  imports Ground_PDDL_Numeric_NTA_Reduction_Cert_Impl "Provenance.Provenance"
+  imports Ground_PDDL_Numeric_NTA_Reduction_Cert_Impl "AI_Provenance.Provenance"
 begin
 provenance ai
 

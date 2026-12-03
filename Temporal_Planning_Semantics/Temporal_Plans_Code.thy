@@ -1,5 +1,5 @@
 theory Temporal_Plans_Code
-imports Temporal_Plans_Instances "Provenance.Provenance"
+imports Temporal_Plans_Instances "AI_Provenance.Provenance"
 begin
 provenance human
 

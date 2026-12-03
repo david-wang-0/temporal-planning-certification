@@ -3,7 +3,7 @@ theory Ground_PDDL_Problem_Base
       "Discrete_Temporal_Planning.Temporal_Instantiations"
       "Discrete_Temporal_Planning.Temporal_Happening_Semantics"
       "Grounding_Temporal_Common.Temporal_PDDL_Normalization"
-      "Provenance.Provenance"
+      "AI_Provenance.Provenance"
 begin
 provenance ai
 

@@ -1,5 +1,5 @@
 theory TP_NTA_Reduction_Correctness_Numeric
-  imports TP_NTA_Reduction_Numeric_Steps "Provenance.Provenance"
+  imports TP_NTA_Reduction_Numeric_Steps "AI_Provenance.Provenance"
 begin
 provenance ai
 

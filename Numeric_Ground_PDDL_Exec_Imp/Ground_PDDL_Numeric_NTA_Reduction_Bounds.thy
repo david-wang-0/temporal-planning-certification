@@ -2,7 +2,7 @@ theory Ground_PDDL_Numeric_NTA_Reduction_Bounds
   imports
     Ground_PDDL_Numeric_NTA_Reduction_Correctness
     "TP_NTA_Reduction_Numeric.TP_NTA_Reduction_Numeric_Inference"
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance ai
 

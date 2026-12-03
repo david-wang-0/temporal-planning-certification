@@ -1,5 +1,5 @@
 theory Ground_PDDL_Problem_Code
-  imports Ground_PDDL_Problem_Defs "Provenance.Provenance"
+  imports Ground_PDDL_Problem_Defs "AI_Provenance.Provenance"
 begin
 provenance human
 

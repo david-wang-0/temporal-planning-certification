@@ -2,7 +2,7 @@ theory Ground_PDDL_Numeric_NTA_Reduction_Impl
   imports
     Ground_PDDL_Numeric_NTA_Reduction_Correctness
     PDDL_TP_Reduction.Ground_PDDL_NTA_Reduction_Impl
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance ai
 

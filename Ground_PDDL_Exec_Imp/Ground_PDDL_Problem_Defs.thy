@@ -1,5 +1,5 @@
 theory Ground_PDDL_Problem_Defs
-  imports Ground_PDDL_Problem_Base "Provenance.Provenance"
+  imports Ground_PDDL_Problem_Base "AI_Provenance.Provenance"
 begin
 provenance human
 text \<open>Numeric-free / integer-duration assumptions for the (numeric-free) NTA reduction phase that

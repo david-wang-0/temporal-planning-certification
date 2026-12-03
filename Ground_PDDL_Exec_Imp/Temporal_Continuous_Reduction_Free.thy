@@ -11,7 +11,7 @@ theory Temporal_Continuous_Reduction_Free
   imports Discrete_Temporal_Planning.Temporal_Happening_Semantics
     Discrete_Temporal_Planning.Temporal_Utils
     PDDL_Checker_Common
-    "Provenance.Provenance"
+    "AI_Provenance.Provenance"
 begin
 provenance human
 
