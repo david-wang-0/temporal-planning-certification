@@ -104,8 +104,7 @@ proof (rule steps_seq.ext_seq_comp_seq_apply_single_list_prop_and_post_composabl
       apply (rule conjI)
        prefer 2 apply simp
       apply (drule conjunct1)
-      provenance_in_proof human
-      apply (cases x)
+      apply \<^marker>\<open>provenance human\<close> (cases x)
       subgoal for L v c
         apply simp
         apply (rule init_planning_state_props'I, simp)
@@ -146,13 +145,12 @@ proof (rule steps_seq.ext_seq_comp_seq_apply_single_list_prop_and_post_composabl
       Lvc': "main_auto_init_edge_effect x = (L', v', c')" by (erule prod_cases3)
     have v': "v' = v(planning_lock \<mapsto> 1, acts_active \<mapsto> 0, map prop_to_var init [\<mapsto>] map (\<lambda>x. 1) (map prop_to_var init))"
       using Lvc' Lvc using main_auto_init_edge_effect_alt by auto
-    provenance_in_proof ai_human
-    have bv: "bounded (map_of net_bounds) v" using init_state_props_dests(1)[OF a Lvc] .
-    have b1: "bounded (map_of net_bounds) (v(planning_lock \<mapsto> 1))"
+    have \<^marker>\<open>provenance ai_human\<close> bv: "bounded (map_of net_bounds) v" using init_state_props_dests(1)[OF a Lvc] .
+    have \<^marker>\<open>provenance ai_human\<close> b1: "bounded (map_of net_bounds) (v(planning_lock \<mapsto> 1))"
       by (rule single_upd_bounded[OF bv map_of_net_bounds_planning_lock]; simp)
-    have b2: "bounded (map_of net_bounds) (v(planning_lock \<mapsto> 1, acts_active \<mapsto> 0))"
+    have \<^marker>\<open>provenance ai_human\<close> b2: "bounded (map_of net_bounds) (v(planning_lock \<mapsto> 1, acts_active \<mapsto> 0))"
       by (rule single_upd_bounded[OF b1 map_of_net_bounds_acts_active]; simp)
-    have bnd: "bounded (map_of net_bounds) v'"
+    have \<^marker>\<open>provenance ai_human\<close> bnd: "bounded (map_of net_bounds) v'"
       unfolding v'
     proof (rule upds_bounded[OF b2])
       show "length (map prop_to_var init) = length (map (\<lambda>x. 1) (map prop_to_var init))"
@@ -178,7 +176,7 @@ proof (rule steps_seq.ext_seq_comp_seq_apply_single_list_prop_and_post_composabl
         conjunct (the structural invariant the propositional run threads separately): the location
         list is \<open>L[0 := planning_loc]\<close> over the \<open>init_loc\<close>-shaped \<open>L\<close>, \<open>planning_lock\<close> is set to 1
         and not overwritten by the proposition updates, and \<open>bounded\<close> is exactly \<open>bnd\<close>.\<close>
-    have lvp: "LvP (main_auto_init_edge_effect x)"
+    have \<^marker>\<open>provenance ai_human\<close> lvp: "LvP (main_auto_init_edge_effect x)"
       unfolding Lvc' LvP.simps
     proof (rule Lv_condsI)
       have Leq: "L = init_loc # map (\<lambda>x. off_loc) actions" using init_state_props_dests(2)[OF a Lvc] .
@@ -193,7 +191,6 @@ proof (rule steps_seq.ext_seq_comp_seq_apply_single_list_prop_and_post_composabl
         subgoal by (rule variable_sets_unique(12))
         by (simp add: variables_unique)
     qed
-    provenance_in_proof human
     have x: "init_planning_state_props (main_auto_init_edge_effect x)"
       apply (insert a)
       apply (rule init_planning_state_propsI)
@@ -363,8 +360,7 @@ proof \<^marker>\<open>provenance human\<close> -
     apply (subst (asm) set_conv_nth)
     by auto
 
-  provenance_in_proof ai_human
-  show ?thesis
+  show \<^marker>\<open>provenance ai_human\<close> ?thesis
   proof (rule steps_seq.ext_seq_comp_seq_apply_induct_list_prop_composable[
             where R = "\<lambda>s. happening_pre_end_starts i s \<and> LvP s" 
               and S = "\<lambda>s. happening_post_end_starts i s \<and> LvP s" 
@@ -375,40 +371,39 @@ proof \<^marker>\<open>provenance human\<close> -
               OF assms(1), simplified length_map nth_map],
             goal_cases)
     case (1 j s)
-    provenance_in_proof human
 
-    have j: "j < length end_indices" using 1 by blast
-    have esp: "end_start_pre i (end_indices ! j) s" using 1 by simp
+    have \<^marker>\<open>provenance human\<close> j: "j < length end_indices" using 1 by blast
+    have \<^marker>\<open>provenance human\<close> esp: "end_start_pre i (end_indices ! j) s" using 1 by simp
     have \<^marker>\<open>provenance ai\<close> lvp: "LvP s" using 1 by simp
 
-    have eij_in_act: "end_indices ! j < length actions"
+    have \<^marker>\<open>provenance human\<close> eij_in_act: "end_indices ! j < length actions"
                     "actions ! (end_indices ! j) \<in> set actions"
       using eij_in_act'[OF j] by simp+
   
-    have eij_ending: "is_ending_index (planning_sem.time_index i) (end_indices ! j)"
+    have \<^marker>\<open>provenance human\<close> eij_ending: "is_ending_index (planning_sem.time_index i) (end_indices ! j)"
       using set_nthI[OF j]
       apply -
       apply (subst (asm) (2) end_indices)
       by simp
   
-    obtain L v c where
+    obtain \<^marker>\<open>provenance human\<close> L v c where
       s: "s = (L, v, c)" using prod_cases3 by blast
 
     have \<^marker>\<open>provenance ai\<close> lv: "Lv_conds L v" using lvp unfolding s by simp
 
-    have v_prop_to_lock: "v (prop_to_lock p) = Some (int (partially_updated_locked_before (planning_sem.time_index i) p (end_indices ! j)))"
+    have \<^marker>\<open>provenance human\<close> v_prop_to_lock: "v (prop_to_lock p) = Some (int (partially_updated_locked_before (planning_sem.time_index i) p (end_indices ! j)))"
       if p_in_vars: "p \<in> set props" "prop_to_lock p \<in> dom (map_of net_bounds)" for p
       apply (insert esp)
       unfolding s
       apply (drule end_start_preD)
       using p_in_vars by simp
 
-    have over_all_in_props: "set (over_all (actions ! (end_indices ! j))) \<subseteq> set props"
+    have \<^marker>\<open>provenance human\<close> over_all_in_props: "set (over_all (actions ! (end_indices ! j))) \<subseteq> set props"
       using acts_ref_props planning_sem.act_ref_props_def planning_sem.snap_ref_props_def eij_in_act by auto
 
-    define v' where "v' = (v(map prop_to_lock (over_all (actions ! (end_indices ! j))) [\<mapsto>] map (\<lambda>x. (the \<circ> v) x - 1) (map prop_to_lock (over_all (actions ! (end_indices ! j))))))"
+    define \<^marker>\<open>provenance human\<close> v' where "v' = (v(map prop_to_lock (over_all (actions ! (end_indices ! j))) [\<mapsto>] map (\<lambda>x. (the \<circ> v) x - 1) (map prop_to_lock (over_all (actions ! (end_indices ! j))))))"
     
-    have variables_locked_after:"v' (prop_to_lock p) = Some (int (partially_updated_locked_before (planning_sem.time_index i) p (Suc (end_indices ! j))))" 
+    have \<^marker>\<open>provenance human\<close> variables_locked_after:"v' (prop_to_lock p) = Some (int (partially_updated_locked_before (planning_sem.time_index i) p (Suc (end_indices ! j))))" 
       if p_in_vars: "p \<in> set props" "prop_to_lock p \<in> dom (map_of net_bounds)" 
       for p
     proof (cases "p \<in> set (over_all (actions ! (end_indices ! j)))")
@@ -469,10 +464,10 @@ proof \<^marker>\<open>provenance human\<close> -
     qed
 
     
-    have bounded_after: "Simple_Network_Language.bounded (map_of net_bounds) v'"
+    have \<^marker>\<open>provenance human\<close> bounded_after: "Simple_Network_Language.bounded (map_of net_bounds) v'"
     proof (rule updated_bounded[OF _ _ v'_def], goal_cases)
       case 1
-      show ?case using \<^marker>\<open>provenance ai_human\<close> Lv_conds_dests(3)[OF lv] .
+      show \<^marker>\<open>provenance human\<close> ?case using \<^marker>\<open>provenance ai_human\<close> Lv_conds_dests(3)[OF lv] . \<^marker>\<open>provenance ai_human\<close>
     next
       case 2
       then show ?case by simp
@@ -495,7 +490,7 @@ proof \<^marker>\<open>provenance human\<close> -
       done
   qed 
  (* is_upd_make_updI *)
-  have is_upds: "is_upds v (map (inc_prop_lock_ab (- 1)) (over_all (actions ! (end_indices ! j))))
+  have \<^marker>\<open>provenance human\<close> is_upds: "is_upds v (map (inc_prop_lock_ab (- 1)) (over_all (actions ! (end_indices ! j))))
      (v(map prop_to_lock (over_all (actions ! (end_indices ! j))) [\<mapsto>] map (\<lambda>x. plus_int (the (v x)) (- 1)) (map prop_to_lock (over_all (actions ! (end_indices ! j))))))"
     apply (rule is_upds_inc_vars)
        prefer 3
@@ -513,9 +508,9 @@ proof \<^marker>\<open>provenance human\<close> -
     using distinct_over_all eij_in_act apply blast
     using inj_on_subset over_all_in_props variables_inj apply blast
     unfolding comp_def map_map by blast
-  have plus_minus_rule: "(\<lambda>x. plus_int x (-1)) = (\<lambda>x. x - 1)" by auto
+  have \<^marker>\<open>provenance human\<close> plus_minus_rule: "(\<lambda>x. plus_int x (-1)) = (\<lambda>x. x - 1)" by auto
 
-    show ?case
+    show \<^marker>\<open>provenance human\<close> ?case
       apply (rule conjI)
       apply (rule conjI)
       subgoal
@@ -584,10 +579,8 @@ proof \<^marker>\<open>provenance human\<close> -
           subgoal apply (intro allI impI)
             subgoal for k
               apply (subst nth_list_update)
-              provenance_in_proof ai_human
-              using Lv_conds_dests(1)[OF lv] eij_in_act apply simp
-              provenance_in_proof human
-              apply (cases "k < end_indices ! j")
+              using \<^marker>\<open>provenance ai_human\<close> Lv_conds_dests(1)[OF lv] eij_in_act apply \<^marker>\<open>provenance ai_human\<close> simp
+              apply \<^marker>\<open>provenance human\<close> (cases "k < end_indices ! j")
               by (auto dest: end_start_pre_dests)
             done
           subgoal apply (intro allI impI)
@@ -612,7 +605,7 @@ proof \<^marker>\<open>provenance human\<close> -
               done
         subgoal
           unfolding \<^marker>\<open>provenance ai_human\<close> s edge_3_effect_alt
-          apply (simp only: LvP.simps)
+          apply \<^marker>\<open>provenance ai_human\<close> (simp only: LvP.simps)
           apply (rule Lv_conds_maintained[OF lv])
              apply simp
             apply simp
@@ -624,23 +617,21 @@ proof \<^marker>\<open>provenance human\<close> -
           unfolding s prod.case edge_3_effect_alt Let_def prod.case
           apply (rule non_t_step_intro[where a="Internal (STR '''')", simplified])
            prefer 2
-          subgoal by \<^marker>\<open>provenance ai_human\<close> (rule Lv_conds_dests(3)[OF lv])
+          subgoal \<^marker>\<open>provenance human\<close> by \<^marker>\<open>provenance ai_human\<close> (rule Lv_conds_dests(3)[OF lv])
           unfolding net_impl.sem_def
           apply (rule step_u.step_int[simplified TAG_def])
                     apply (subst conv_trans[of "Suc (end_indices ! j)"])
           using eij_in_act timed_automaton_net_def apply simp
                     apply (rule image_eqI[of _ _ "edge_3 (actions ! (end_indices ! j))"])
                      apply (subst edge_3_def)
-                     provenance_in_proof ai_human
-                     apply (simp add: Let_def prod.case)
-          provenance_in_proof human
-          using nth_auto_trans eij_in_act apply simp
+                     apply \<^marker>\<open>provenance ai_human\<close> (simp add: Let_def prod.case)
+          using \<^marker>\<open>provenance human\<close> nth_auto_trans eij_in_act apply \<^marker>\<open>provenance human\<close> simp
           subgoal apply (rule disjI2) 
             apply (intro strip)
             apply (subst conv_committed, simp)
             apply (subst no_committed)
             by (auto simp: length_net_automata)
-          subgoal by \<^marker>\<open>provenance ai_human\<close> (rule v_pl_cond_sat[OF lv])
+          subgoal \<^marker>\<open>provenance human\<close> by \<^marker>\<open>provenance ai_human\<close> (rule v_pl_cond_sat[OF lv])
           subgoal apply (intro guard_append)
             using eij_in_act eij_ending
             apply (auto intro: ending_actions_sat_dur_const_specs dest!: end_start_pre_dests(1)  end_start_invs_dests(1)  happening_invs_dests(1) simp: is_ending_index_def)[2]
@@ -656,20 +647,19 @@ proof \<^marker>\<open>provenance human\<close> -
             done
           subgoal using no_invs by simp
           subgoal using eij_in_act eij_ending by (blast dest: end_start_pre_dests)
-          subgoal using \<^marker>\<open>provenance ai_human\<close> eij_in_act by (auto dest!: end_start_pre_dests(1) end_start_invs_dests(1) happening_invs_dests(1) simp: Lv_conds_dests(1)[OF lv])
+          subgoal \<^marker>\<open>provenance human\<close> using \<^marker>\<open>provenance ai_human\<close> eij_in_act by \<^marker>\<open>provenance ai_human\<close> (auto dest!: end_start_pre_dests(1) end_start_invs_dests(1) happening_invs_dests(1) simp: Lv_conds_dests(1)[OF lv])
           subgoal by blast
           subgoal by simp
           subgoal using is_upds by blast
           using bounded_after unfolding map_map v'_def comp_apply by auto
         done
-  next
+  next \<^marker>\<open>provenance human\<close>
     case (2 i s)
     thus ?case 
       apply (insert 2)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction s)
+      apply \<^marker>\<open>provenance human\<close> (induction s)
       subgoal for L v c
         unfolding comp_def
         apply (elim conjE)
@@ -702,8 +692,7 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 3)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         unfolding comp_def
         apply (elim conjE)
@@ -729,8 +718,7 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 4)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c 
         unfolding comp_def
         apply (elim conjE)
@@ -762,8 +750,7 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 5)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (subst (asm) length_0_conv)
@@ -784,8 +771,7 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 6)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
       apply (elim conjE)
       apply (rule happening_pre_instantsI, simp)
@@ -795,7 +781,7 @@ proof \<^marker>\<open>provenance human\<close> -
       subgoal by simp
       done
   qed
-qed
+qed \<^marker>\<open>provenance ai_human\<close>
 
 lemma Suc_lessI: "n < m - 1 \<Longrightarrow> Suc n < m" by auto
 
@@ -850,8 +836,7 @@ proof \<^marker>\<open>provenance human\<close> -
 
   have nat_leE: thesis if  "x \<le> y" "x < y \<Longrightarrow> thesis" "x = y \<Longrightarrow> thesis"  for x y::nat and thesis using that by linarith
 
-  provenance_in_proof ai_human
-  show ?thesis
+  show \<^marker>\<open>provenance ai_human\<close> ?thesis
   proof (rule steps_seq.fold_ext_seq_comp_seq_apply_induct_list_prop_composable[
         where R = "\<lambda>s. happening_pre_instants i s \<and> LvP s" 
           and S = "\<lambda>s. happening_post_instants i s \<and> LvP s"
@@ -862,42 +847,40 @@ proof \<^marker>\<open>provenance human\<close> -
         OF assms(1)], 
       goal_cases)
     case (1 f)
-    provenance_in_proof human
-    then show ?case by auto
-  next
+    then \<^marker>\<open>provenance human\<close> show \<^marker>\<open>provenance human\<close> ?case by auto
+  next \<^marker>\<open>provenance human\<close>
     case (2 j s)
-    provenance_in_proof human
 
     
-    have iij_set: "instant_indices ! j \<in> set instant_indices" using 2 by auto
-    with image_instant_indices_conv_actions
-    have "(actions ! (instant_indices ! j)) \<in> planning_sem.instant_actions_at (planning_sem.time_index i)" by blast
+    have \<^marker>\<open>provenance human\<close> iij_set: "instant_indices ! j \<in> set instant_indices" using 2 by auto
+    with \<^marker>\<open>provenance human\<close> image_instant_indices_conv_actions
+    have \<^marker>\<open>provenance human\<close> "(actions ! (instant_indices ! j)) \<in> planning_sem.instant_actions_at (planning_sem.time_index i)" by blast
     
-    hence iij_instant: "planning_sem.is_instant_action (planning_sem.time_index i) (actions ! (instant_indices ! j))"
+    hence \<^marker>\<open>provenance human\<close> iij_instant: "planning_sem.is_instant_action (planning_sem.time_index i) (actions ! (instant_indices ! j))"
       and iij_in_act: "actions ! (instant_indices ! j) \<in> set actions" using planning_sem.instant_actions_at_def by simp_all
 
-    have iij_instant_index: "is_instant_index (planning_sem.time_index i) (instant_indices ! j)" apply (insert iij_set) apply (subst (asm) (2) instant_indices) by simp
+    have \<^marker>\<open>provenance human\<close> iij_instant_index: "is_instant_index (planning_sem.time_index i) (instant_indices ! j)" apply (insert iij_set) apply (subst (asm) (2) instant_indices) by simp
 
-    have iij_ran: "instant_indices ! j < length actions" 
+    have \<^marker>\<open>provenance human\<close> iij_ran: "instant_indices ! j < length actions" 
       apply (insert iij_set)
       apply (subst (asm) (2) instant_indices)
       by simp
 
-    have pre_in_props: 
+    have \<^marker>\<open>provenance human\<close> pre_in_props: 
         "set (pre (at_start (actions ! (instant_indices ! j)))) \<subseteq> set props"
         "set (pre (at_end (actions ! (instant_indices ! j)))) \<subseteq> set props"
       using acts_ref_props planning_sem.act_ref_props_def planning_sem.snap_ref_props_def iij_in_act by auto
-    have adds_in_props: 
+    have \<^marker>\<open>provenance human\<close> adds_in_props: 
         "set (adds (at_start (actions ! (instant_indices ! j)))) \<subseteq> set props"
         "set (adds (at_end (actions ! (instant_indices ! j)))) \<subseteq> set props"
       using acts_ref_props planning_sem.act_ref_props_def planning_sem.snap_ref_props_def iij_in_act by auto
-    have dels_in_props: 
+    have \<^marker>\<open>provenance human\<close> dels_in_props: 
         "set (dels (at_start (actions ! (instant_indices ! j)))) \<subseteq> set props"
         "set (dels (at_end (actions ! (instant_indices ! j)))) \<subseteq> set props"
       using acts_ref_props planning_sem.act_ref_props_def planning_sem.snap_ref_props_def iij_in_act by auto
 
     
-    have v_pre_conds_sat: "Simple_Expressions.check_bexp v (bexp_and_all (map (is_prop_ab 1) (pre (at_start (actions ! (instant_indices ! j)))))) True"
+    have \<^marker>\<open>provenance human\<close> v_pre_conds_sat: "Simple_Expressions.check_bexp v (bexp_and_all (map (is_prop_ab 1) (pre (at_start (actions ! (instant_indices ! j)))))) True"
       if prop_state: "\<forall>p. p \<in> set props \<and> prop_to_var p \<in> dom (map_of net_bounds) \<longrightarrow> v (prop_to_var p) = Some (instant_part_updated_prop_state i (instant_indices ! j) p)" for v
     proof -
       { fix p
@@ -914,7 +897,7 @@ proof \<^marker>\<open>provenance human\<close> -
       thus ?thesis using check_bexp_all by blast
     qed
     
-    have v_lock_conds_sat: "Simple_Expressions.check_bexp v (bexp_and_all (map (is_prop_lock_ab 0) (filter (\<lambda>p. p \<notin> set (adds (at_start (actions ! (instant_indices ! j))))) (dels (at_start (actions ! (instant_indices ! j))))))) True"
+    have \<^marker>\<open>provenance human\<close> v_lock_conds_sat: "Simple_Expressions.check_bexp v (bexp_and_all (map (is_prop_lock_ab 0) (filter (\<lambda>p. p \<notin> set (adds (at_start (actions ! (instant_indices ! j))))) (dels (at_start (actions ! (instant_indices ! j))))))) True"
       if locked: "\<forall>p. p \<in> set props \<and> prop_to_lock p \<in> dom (map_of net_bounds) \<longrightarrow> v (prop_to_lock p) = Some (int (planning_sem.locked_during (planning_sem.time_index i) p))" for v
     proof -
       { fix p
@@ -941,7 +924,7 @@ proof \<^marker>\<open>provenance human\<close> -
       thus ?thesis using check_bexp_all by blast
     qed
 
-    have v_ending_pre_conds_sat: "Simple_Expressions.check_bexp v' (bexp_and_all (map (is_prop_ab 1) (pre (at_end (actions ! (instant_indices ! j)))))) True"
+    have \<^marker>\<open>provenance human\<close> v_ending_pre_conds_sat: "Simple_Expressions.check_bexp v' (bexp_and_all (map (is_prop_ab 1) (pre (at_end (actions ! (instant_indices ! j)))))) True"
       if prop_state: "\<forall>p. p \<in> set props \<and> prop_to_var p \<in> dom (map_of net_bounds) \<longrightarrow> v' (prop_to_var p) = Some (instant_intermediate_prop_state i (instant_indices ! j) p)" for v'
     proof -
       { fix p
@@ -962,7 +945,7 @@ proof \<^marker>\<open>provenance human\<close> -
     qed
 
     
-    have v_ending_lock_conds_sat: 
+    have \<^marker>\<open>provenance human\<close> v_ending_lock_conds_sat: 
         "check_bexp v' (bexp_and_all (map (is_prop_lock_ab 0) 
                         (filter (\<lambda>p. p \<notin> set (adds (at_end (actions ! (instant_indices ! j))))) (dels (at_end (actions ! (instant_indices ! j))))))) True"
       if locked: "\<forall>p. p \<in> set props \<and> prop_to_lock p \<in> dom (map_of net_bounds) \<longrightarrow> v' (prop_to_lock p) = Some (int (planning_sem.locked_during (planning_sem.time_index i) p))" for v'
@@ -996,7 +979,7 @@ proof \<^marker>\<open>provenance human\<close> -
     qed
 
 
-    have mutex_conds_sat: "c \<turnstile> map (conv_ac \<circ> (\<lambda>x. acconstraint.GT x 0)) (net_int_clocks (at_start (actions ! (instant_indices ! j)))) @ map (conv_ac \<circ> (\<lambda>x. acconstraint.GE x \<epsilon>)) (net_int_clocks (at_start (actions ! (instant_indices ! j))))" 
+    have \<^marker>\<open>provenance human\<close> mutex_conds_sat: "c \<turnstile> map (conv_ac \<circ> (\<lambda>x. acconstraint.GT x 0)) (net_int_clocks (at_start (actions ! (instant_indices ! j)))) @ map (conv_ac \<circ> (\<lambda>x. acconstraint.GE x \<epsilon>)) (net_int_clocks (at_start (actions ! (instant_indices ! j))))" 
       if "instant_pre i (instant_indices ! j) (L, v, c)" for L v c
     proof (intro guard_append)
       have 1: "\<forall>b\<in>set actions. planning_sem.is_ending_action (planning_sem.time_index i) b \<longrightarrow> act_clock_pre_happ c act_to_start_clock b (planning_sem.time_index i)"
@@ -1022,26 +1005,22 @@ proof \<^marker>\<open>provenance human\<close> -
         using 1 2 3 4 5 by auto
     qed
 
-    show ?case 
+    show \<^marker>\<open>provenance human\<close> ?case 
       apply (insert 2)
-      provenance_in_proof ai_human
-      apply (subst (1 2) last_ConsR[symmetric, where x = s, OF seq_apply_not_Nil, OF list.distinct(2)])
+      apply \<^marker>\<open>provenance ai_human\<close> (subst (1 2) last_ConsR[symmetric, where x = s, OF seq_apply_not_Nil, OF list.distinct(2)])
       apply (erule steps_seq.seq_apply_ConsI[where P = "\<lambda>s. instant_pre i (instant_indices ! j) s \<and> LvP s" and Q = "\<lambda>s. instant_starting_cond i (instant_indices ! j) s \<and> LvP s"])
       apply (erule steps_seq.seq_apply_ConsI[where P = "\<lambda>s. instant_starting_cond i (instant_indices ! j) s \<and> LvP s" and Q = "\<lambda>s. instant_ending_cond i (instant_indices ! j) s \<and> LvP s"])
       apply (erule steps_seq.seq_apply_ConsI[where P = "\<lambda>s. instant_ending_cond i (instant_indices ! j) s \<and> LvP s" and Q = "\<lambda>s. instant_post i (instant_indices ! j) s \<and> LvP s"])
-      provenance_in_proof human
-      subgoal by auto
-      unfolding triv_forall_equality 
-      subgoal for x 
+      subgoal \<^marker>\<open>provenance human\<close> by auto
+      unfolding \<^marker>\<open>provenance human\<close> triv_forall_equality 
+      subgoal \<^marker>\<open>provenance human\<close> for x 
         apply (induction x)
         subgoal for L v c
           unfolding end_edge_effect_alt Let_def prod.case
-          provenance_in_proof ai_human
-          apply (elim conjE)
+          apply \<^marker>\<open>provenance ai_human\<close> (elim conjE)
           apply (rule conjI)
           subgoal
-          provenance_in_proof human
-          apply (rule instant_postI)
+          apply \<^marker>\<open>provenance human\<close> (rule instant_postI)
           subgoal apply (frule instant_ending_cond_dests(1)) 
             apply (erule instant_action_invs_maintained)
             subgoal
@@ -1060,8 +1039,8 @@ proof \<^marker>\<open>provenance human\<close> -
               apply (subst map_upds_apply_nontin, force simp: variables_unique)+
               apply (subst fun_upd_other)
               by (simp_all add: variables_unique)
-            subgoal by \<^marker>\<open>provenance ai_human\<close> simp
-            subgoal by \<^marker>\<open>provenance ai_human\<close> simp
+            subgoal \<^marker>\<open>provenance human\<close> by \<^marker>\<open>provenance ai_human\<close> simp
+            subgoal \<^marker>\<open>provenance human\<close> by \<^marker>\<open>provenance ai_human\<close> simp
             subgoal
               apply (intro allI impI)
               subgoal for k apply (cases "(instant_indices ! j)  = k")
@@ -1106,10 +1085,8 @@ proof \<^marker>\<open>provenance human\<close> -
             apply (intro allI impI)
             subgoal for k
               apply (subst nth_list_update)
-               provenance_in_proof ai_human
-               apply (force simp: LvP.simps Lv_conds_dests(1) iij_ran)
-              provenance_in_proof human
-              apply (cases "k = instant_indices ! j")
+               apply \<^marker>\<open>provenance ai_human\<close> (force simp: LvP.simps Lv_conds_dests(1) iij_ran)
+              apply \<^marker>\<open>provenance human\<close> (cases "k = instant_indices ! j")
               by (auto dest: instant_ending_cond_dests)
             done
           done
@@ -1137,7 +1114,7 @@ proof \<^marker>\<open>provenance human\<close> -
             done
           done
     done
-  subgoal for x 
+  subgoal \<^marker>\<open>provenance human\<close> for x 
     apply (induction x)
     subgoal for L v c
       apply (elim conjE)
@@ -1149,10 +1126,8 @@ proof \<^marker>\<open>provenance human\<close> -
                  apply (subst conv_trans)
       using iij_ran length_net_automata apply simp
                  apply (rule image_eqI[where x = "end_edge (actions ! (instant_indices ! j))"])
-      provenance_in_proof ai_human
-      apply (subst end_edge_def) apply (simp add: Let_def prod.case)
-                 provenance_in_proof human
-                 apply (subst nth_auto_trans)
+      apply \<^marker>\<open>provenance ai_human\<close> (subst end_edge_def) apply (simp add: Let_def prod.case)
+                 apply \<^marker>\<open>provenance human\<close> (subst nth_auto_trans)
       using iij_ran apply simp
                  apply simp
       subgoal apply (intro disjI2 strip)
@@ -1196,16 +1171,14 @@ proof \<^marker>\<open>provenance human\<close> -
       subgoal by (auto intro: instant_ending_cond_dests(1) instant_action_invs_dests(1) happening_invs_dests(1) Lv_conds_dests)
       done
     done
-  subgoal for x 
+  subgoal \<^marker>\<open>provenance human\<close> for x 
     apply (induction x)
     subgoal for L v c
       unfolding instant_trans_edge_effect_alt Let_def prod.case
-      provenance_in_proof ai_human
-      apply (elim conjE)
+      apply \<^marker>\<open>provenance ai_human\<close> (elim conjE)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (rule instant_ending_condI)
+      apply \<^marker>\<open>provenance human\<close> (rule instant_ending_condI)
       subgoal
         apply (drule instant_starting_cond_dests(1))
         apply (erule instant_action_invs_maintained)
@@ -1214,8 +1187,7 @@ proof \<^marker>\<open>provenance human\<close> -
           subgoal apply (intro strip)
             apply (subst fun_upd_other)
             using clocks_unique by auto
-          provenance_in_proof ai_human
-          subgoal
+          subgoal \<^marker>\<open>provenance ai_human\<close>
             apply (intro strip)
             subgoal for ia
               apply (subst fun_upd_other)
@@ -1227,10 +1199,10 @@ proof \<^marker>\<open>provenance human\<close> -
                apply (use iij_instant_index index_case_disj in blast)
               by (rule HOL.refl)
             done
-          subgoal apply (intro strip)
+          subgoal \<^marker>\<open>provenance ai_human\<close> apply (intro strip)
             apply (subst fun_upd_other)
             using clocks_unique by auto
-          subgoal
+          subgoal \<^marker>\<open>provenance ai_human\<close>
             apply (intro strip)
             subgoal for ia
               apply (subst fun_upd_other)
@@ -1242,7 +1214,6 @@ proof \<^marker>\<open>provenance human\<close> -
                apply (use iij_instant_index index_case_disj in blast)
               by (rule HOL.refl)
             done
-          provenance_in_proof human
           subgoal apply (intro strip)
             apply (subst nth_list_update_neq)
             using iij_instant_index index_case_disj 
@@ -1252,8 +1223,7 @@ proof \<^marker>\<open>provenance human\<close> -
         subgoal using clocks_unique by auto
         subgoal
           apply (intro strip)
-          provenance_in_proof ai_human
-          subgoal for ia
+          subgoal \<^marker>\<open>provenance ai_human\<close> for ia
             apply (subst fun_upd_other)
              apply (rule clocks_unique(9)[OF nth_mem nth_mem nth_actions_unique])
                  apply assumption
@@ -1262,7 +1232,7 @@ proof \<^marker>\<open>provenance human\<close> -
               apply (rule iij_ran)
              apply (use iij_instant_index index_case_disj in blast)
             by (rule HOL.refl)
-          done
+          done \<^marker>\<open>provenance ai_human\<close>
         subgoal apply (intro strip)
           apply (subst nth_list_update_neq)
           using iij_instant_index index_case_disj 
@@ -1297,7 +1267,7 @@ proof \<^marker>\<open>provenance human\<close> -
         by simp+
       done
     done
-  subgoal for x 
+  subgoal \<^marker>\<open>provenance human\<close> for x 
     apply (induction x)
     subgoal for L v c
       apply (elim conjE)
@@ -1314,10 +1284,8 @@ proof \<^marker>\<open>provenance human\<close> -
       using iij_ran apply simp
                   apply (rule image_eqI[where x = "instant_trans_edge (actions ! (instant_indices ! j))"])
                    apply (subst instant_trans_edge_def)
-                   provenance_in_proof ai_human
-                   apply (simp add: Let_def prod.case)
-                  provenance_in_proof human
-                  apply simp
+                   apply \<^marker>\<open>provenance ai_human\<close> (simp add: Let_def prod.case)
+                  apply \<^marker>\<open>provenance human\<close> simp
       subgoal apply (intro disjI2 strip)
         apply (subst conv_committed, simp)
         using no_committed length_net_automata by auto
@@ -1354,23 +1322,20 @@ proof \<^marker>\<open>provenance human\<close> -
       subgoal by rule
       by (auto intro: instant_ending_cond_dests instant_action_invs_dests happening_invs_dests Lv_conds_dests)
     done
-  subgoal for x 
+  subgoal \<^marker>\<open>provenance human\<close> for x 
     apply (induction x)
     subgoal for L v c
       unfolding start_edge_effect_alt
-      provenance_in_proof ai_human
-      apply (elim conjE)
+      apply \<^marker>\<open>provenance ai_human\<close> (elim conjE)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (rule instant_starting_condI)
+      apply \<^marker>\<open>provenance human\<close> (rule instant_starting_condI)
       subgoal
         apply (frule instant_pre_dests(1))
         apply (erule instant_action_invs_maintained)
         subgoal
           apply (erule happening_invs_maintained)
-          provenance_in_proof ai_human
-          subgoal
+          subgoal \<^marker>\<open>provenance ai_human\<close>
             apply (intro strip)
             subgoal for ia
               apply (subst fun_upd_other)
@@ -1382,8 +1347,8 @@ proof \<^marker>\<open>provenance human\<close> -
                apply (use iij_instant_index index_case_disj in blast)
               by (rule HOL.refl)
             done
-          subgoal by (use iij_ran fun_upd_other clocks_unique in auto)
-          subgoal
+          subgoal \<^marker>\<open>provenance ai_human\<close> by (use iij_ran fun_upd_other clocks_unique in auto)
+          subgoal \<^marker>\<open>provenance ai_human\<close>
             apply (intro strip)
             subgoal for ia
               apply (subst fun_upd_other)
@@ -1395,15 +1360,13 @@ proof \<^marker>\<open>provenance human\<close> -
                apply (use iij_instant_index index_case_disj in blast)
               by (rule HOL.refl)
             done
-          provenance_in_proof human
           subgoal by (use iij_ran fun_upd_other clocks_unique in auto)
           subgoal apply (intro strip)
             apply (rule nth_list_update_neq)
             using iij_instant_index index_case_disj by blast
           done
         subgoal by ((subst map_upds_apply_nontin | subst fun_upd_other), fastforce simp: variables_unique)+ simp
-        provenance_in_proof ai_human
-        subgoal
+        subgoal \<^marker>\<open>provenance ai_human\<close>
           apply (intro strip)
           subgoal for ia
             apply (subst fun_upd_other)
@@ -1415,7 +1378,6 @@ proof \<^marker>\<open>provenance human\<close> -
              apply (use iij_instant_index index_case_disj in blast)
             by (rule HOL.refl)
           done
-          provenance_in_proof human
           subgoal by (use iij_ran fun_upd_other clocks_unique in auto)
         using iij_instant_index iij_ran nth_actions_unique
         by (auto dest: index_case_dests_disj intro: nth_list_update_neq)
@@ -1484,7 +1446,7 @@ proof \<^marker>\<open>provenance human\<close> -
         by (auto dest: instant_pre_dests)
       done
   done
-  subgoal for x
+  subgoal \<^marker>\<open>provenance human\<close> for x
     apply (induction x)
     subgoal for L v c
       apply (elim conjE)
@@ -1499,10 +1461,8 @@ proof \<^marker>\<open>provenance human\<close> -
       using iij_ran timed_automaton_net_def apply simp
                   apply (rule image_eqI[where x = "start_edge (actions ! (instant_indices ! j))"])
                    apply (subst start_edge_def)
-                   provenance_in_proof ai_human
-                   apply (simp add: Let_def prod.case)
-                  provenance_in_proof human
-                  apply (subst nth_auto_trans)
+                   apply \<^marker>\<open>provenance ai_human\<close> (simp add: Let_def prod.case)
+                  apply \<^marker>\<open>provenance human\<close> (subst nth_auto_trans)
       using iij_ran timed_automaton_net_def apply simp
                   apply simp
       subgoal apply (intro disjI2 strip)
@@ -1545,15 +1505,14 @@ proof \<^marker>\<open>provenance human\<close> -
         by simp
       by (auto intro: instant_starting_cond_dests instant_pre_dests instant_action_invs_dests happening_invs_dests Lv_conds_dests)
     done
-  done
-  next                                                        
+  done \<^marker>\<open>provenance human\<close>
+  next \<^marker>\<open>provenance human\<close>                                                        
     case (3 j s)
     show ?case 
       apply (insert 3)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction s)
+      apply \<^marker>\<open>provenance human\<close> (induction s)
       subgoal for L v c
         apply (elim conjE)
         apply (rule instant_preI, simp)
@@ -1588,28 +1547,25 @@ proof \<^marker>\<open>provenance human\<close> -
       done
   next
     case (4 x)
-    provenance_in_proof human
-    from \<open>0 = length instant_indices\<close>
-    have no_instant_indices: "set instant_indices = {}" by simp
-    hence "planning_sem.instant_actions_at (planning_sem.time_index i) = {}"
+    from \<^marker>\<open>provenance human\<close> \<open>0 = length instant_indices\<close>
+    have \<^marker>\<open>provenance human\<close> no_instant_indices: "set instant_indices = {}" by simp
+    hence \<^marker>\<open>provenance human\<close> "planning_sem.instant_actions_at (planning_sem.time_index i) = {}"
       apply -
       unfolding instant_indices planning_sem.instant_actions_at_def is_instant_index_def 
       apply (subst set_conv_nth)
       by auto
-    hence no_instant: "planning_sem.instant_actions_at (planning_sem.time_index i) = {}"
+    hence \<^marker>\<open>provenance human\<close> no_instant: "planning_sem.instant_actions_at (planning_sem.time_index i) = {}"
            "planning_sem.instant_snaps_at (planning_sem.time_index i) = {}" 
       using planning_sem.instant_snaps_at_def by auto
 
-    have not_instant: "\<not>is_instant_index (planning_sem.time_index i) j" if "j < length actions" for j 
+    have \<^marker>\<open>provenance human\<close> not_instant: "\<not>is_instant_index (planning_sem.time_index i) j" if "j < length actions" for j 
       apply (insert that no_instant_indices) 
       apply (subst (asm) instant_indices)  by simp
-    show ?case 
+    show \<^marker>\<open>provenance human\<close> ?case 
       apply (insert 4)
-      provenance_in_proof ai_human
-      apply (rule conjI)
+      apply \<^marker>\<open>provenance ai_human\<close> (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule happening_post_instantsI)
@@ -1622,14 +1578,13 @@ proof \<^marker>\<open>provenance human\<close> -
       done
       subgoal by simp
       done
-  next
+  next \<^marker>\<open>provenance human\<close>
     case (5 x)
     show ?case 
       apply (insert 5)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule instant_preI, simp)
@@ -1654,8 +1609,7 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 6)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule happening_post_instantsI)
@@ -1699,8 +1653,7 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 7)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (intro happening_pre_start_startsI)
@@ -1712,7 +1665,7 @@ proof \<^marker>\<open>provenance human\<close> -
       subgoal by simp
       done
   qed 
-qed
+qed \<^marker>\<open>provenance ai_human\<close>
 
 lemma start_starts_possible: 
   assumes "graph_impl.steps xs \<and> happening_pre_start_starts i (last xs) \<and> LvP (last xs)"
@@ -1761,8 +1714,7 @@ proof \<^marker>\<open>provenance human\<close> -
 
 
 
-  provenance_in_proof ai_human
-  show ?thesis
+  show \<^marker>\<open>provenance ai_human\<close> ?thesis
   proof (rule steps_seq.ext_seq_comp_seq_apply_induct_list_prop_composable[
           where R = "\<lambda>s. happening_pre_start_starts i s \<and> LvP s" 
             and S = "\<lambda>s. happening_post_start_starts i s \<and> LvP s"
@@ -1772,53 +1724,50 @@ proof \<^marker>\<open>provenance human\<close> -
             and Q = "\<lambda>j s. (start_start_post i o ((!) start_indices)) j s \<and> LvP s",
             simplified length_map nth_map, OF assms(1)], goal_cases)
     case j: (1 j s)
-      provenance_in_proof human
-      have sij_set: "start_indices ! j \<in> set start_indices"  using j by auto
-      with image_start_indices_conv_actions
-      have *: "(actions ! (start_indices ! j)) \<in> planning_sem.starting_actions_at (planning_sem.time_index i)" using j by blast
+      have \<^marker>\<open>provenance human\<close> sij_set: "start_indices ! j \<in> set start_indices"  using j by auto
+      with \<^marker>\<open>provenance human\<close> image_start_indices_conv_actions
+      have \<^marker>\<open>provenance human\<close> *: "(actions ! (start_indices ! j)) \<in> planning_sem.starting_actions_at (planning_sem.time_index i)" using j by blast
       
-      hence sij_starting: "planning_sem.is_starting_action (planning_sem.time_index i) (actions ! (start_indices ! j))"  
+      hence \<^marker>\<open>provenance human\<close> sij_starting: "planning_sem.is_starting_action (planning_sem.time_index i) (actions ! (start_indices ! j))"  
         and sij_in_act[intro]: "actions ! (start_indices ! j) \<in> set actions"  using * planning_sem.starting_actions_at_def j by auto
   
-      have sij_starting_index: "is_starting_index (planning_sem.time_index i) (start_indices ! j)" apply (insert sij_set) apply (subst (asm) (2) start_indices) by simp
+      have \<^marker>\<open>provenance human\<close> sij_starting_index: "is_starting_index (planning_sem.time_index i) (start_indices ! j)" apply (insert sij_set) apply (subst (asm) (2) start_indices) by simp
   
-      have sij_ran: "start_indices ! j < length actions" 
+      have \<^marker>\<open>provenance human\<close> sij_ran: "start_indices ! j < length actions" 
         apply (insert sij_set)
         apply (subst (asm) (2) start_indices)
         by simp
 
-      have adds_in_props: "set (adds (at_start (actions ! (start_indices ! j)))) \<subseteq> set props"
+      have \<^marker>\<open>provenance human\<close> adds_in_props: "set (adds (at_start (actions ! (start_indices ! j)))) \<subseteq> set props"
         and dels_in_props: "set (dels (at_start (actions ! (start_indices ! j)))) \<subseteq> set props"
         and pre_in_props: "set (pre (at_start (actions ! (start_indices ! j)))) \<subseteq> set props"
         using acts_ref_props using sij_in_act planning_sem.act_ref_props_def planning_sem.snap_ref_props_def by auto
 
-      provenance_in_proof ai
-      have ssp: "start_start_pre i (start_indices ! j) s" using j by (simp add: comp_def)
-      have jlen: "j < length start_indices" using j by blast
-      have lvp: "LvP s" using j by simp
+      have \<^marker>\<open>provenance ai\<close> ssp: "start_start_pre i (start_indices ! j) s" using j by (simp add: comp_def)
+      have \<^marker>\<open>provenance ai\<close> jlen: "j < length start_indices" using j by blast
+      have \<^marker>\<open>provenance ai\<close> lvp: "LvP s" using j by simp
 
-      obtain L v c where
+      obtain \<^marker>\<open>provenance ai\<close> L v c where
         s: "s = (L, v, c)" using prod_cases3 by blast
 
-      have lv: "Lv_conds L v" using lvp unfolding s by simp
-      have sij_L: "Suc (start_indices ! j) < length L"
+      have \<^marker>\<open>provenance ai\<close> lv: "Lv_conds L v" using lvp unfolding s by simp
+      have \<^marker>\<open>provenance ai\<close> sij_L: "Suc (start_indices ! j) < length L"
         using Lv_conds_dests(1)[OF lv] sij_ran by simp
 
-      let ?dels = "dels (at_start (actions ! (start_indices ! j)))"
-      let ?adds = "adds (at_start (actions ! (start_indices ! j)))"
+      let \<^marker>\<open>provenance ai\<close> ?dels = "dels (at_start (actions ! (start_indices ! j)))"
+      let \<^marker>\<open>provenance ai\<close> ?adds = "adds (at_start (actions ! (start_indices ! j)))"
 
-      define v' where "v' = (v(acts_active \<mapsto> plus_int (the (v acts_active)) 1,
+      define \<^marker>\<open>provenance ai\<close> v' where "v' = (v(acts_active \<mapsto> plus_int (the (v acts_active)) 1,
           map prop_to_var ?dels [\<mapsto>] map (\<lambda>x. 0) ?dels,
           map prop_to_var ?adds [\<mapsto>] map (\<lambda>x. 1) ?adds))"
 
-      provenance_in_proof human
       have \<^marker>\<open>provenance ai_human\<close> bounded_after: "Simple_Network_Language.bounded (map_of net_bounds) v'"
         apply (insert ssp[unfolded s])
         unfolding v'_def
         apply \<^marker>\<open>provenance human\<close> (rule upds_map_bounded'[OF _ _ HOL.refl])
             apply (rule upds_map_bounded'[OF _ _ HOL.refl])
           subgoal apply (rule single_upd_bounded)
-            subgoal by \<^marker>\<open>provenance ai_human\<close> (rule Lv_conds_dests(3)[OF lv])
+            subgoal \<^marker>\<open>provenance human\<close> by \<^marker>\<open>provenance ai_human\<close> (rule Lv_conds_dests(3)[OF lv])
                 apply (rule map_of_net_bounds_acts_active)
                apply (force dest: start_start_pre_dests)
             by (drule start_start_pre_dests(3), use  updated_active_before_less_if_starting sij_starting_index i sij_ran in fastforce)
@@ -1834,7 +1783,7 @@ proof \<^marker>\<open>provenance human\<close> -
             by auto
           done
 
-      have v_pre_conds_sat: "Simple_Expressions.check_bexp w (bexp_and_all (map (is_prop_ab 1) (pre (at_start (actions ! (start_indices ! j)))))) True"
+      have \<^marker>\<open>provenance human\<close> v_pre_conds_sat: "Simple_Expressions.check_bexp w (bexp_and_all (map (is_prop_ab 1) (pre (at_start (actions ! (start_indices ! j)))))) True"
           if prop_state: "\<forall>p. p \<in> set props \<and> prop_to_var p \<in> dom (map_of net_bounds) \<longrightarrow> w (prop_to_var p) = Some (starting_part_updated_prop_state i (start_indices ! j) p)" for w
         proof -
           { fix p
@@ -1859,7 +1808,7 @@ proof \<^marker>\<open>provenance human\<close> -
         qed
 
     
-      have v_lock_conds_sat: 
+      have \<^marker>\<open>provenance human\<close> v_lock_conds_sat: 
           "check_bexp w (bexp_and_all (map (is_prop_lock_ab 0) 
                           (filter (\<lambda>p. p \<notin> set (adds (at_start (actions ! (start_indices ! j))))) (dels (at_start (actions ! (start_indices ! j))))))) True"
         if locked: "\<forall>p. p \<in> set props \<and> prop_to_lock p \<in> dom (map_of net_bounds) \<longrightarrow> w (prop_to_lock p) = Some (int (planning_sem.locked_during (planning_sem.time_index i) p))" for w
@@ -1896,7 +1845,7 @@ proof \<^marker>\<open>provenance human\<close> -
         thus ?thesis using check_bexp_all by blast
       qed
 
-      have is_upds: "is_upds v 
+      have \<^marker>\<open>provenance human\<close> is_upds: "is_upds v 
         ((acts_active, binop plus_int (var acts_active) (exp.const 1)) 
           # map (set_prop_ab 0) ?dels @ map (set_prop_ab 1) ?adds)
        (v(acts_active \<mapsto> plus_int (the (v acts_active)) 1, 
@@ -1932,7 +1881,7 @@ proof \<^marker>\<open>provenance human\<close> -
         qed
 
 
-    have mutex_conds_sat: "c \<turnstile> map (conv_ac \<circ> (\<lambda>x. acconstraint.GT x 0)) (net_int_clocks (at_start (actions ! (start_indices ! j)))) 
+    have \<^marker>\<open>provenance human\<close> mutex_conds_sat: "c \<turnstile> map (conv_ac \<circ> (\<lambda>x. acconstraint.GT x 0)) (net_int_clocks (at_start (actions ! (start_indices ! j)))) 
       @ map (conv_ac \<circ> (\<lambda>x. acconstraint.GE x \<epsilon>)) (net_int_clocks (at_start (actions ! (start_indices ! j))))"
     proof (rule guard_append)
       have 1: "\<forall>b\<in>set actions. planning_sem.is_ending_action (planning_sem.time_index i) b \<longrightarrow> act_clock_pre_happ c act_to_start_clock b (planning_sem.time_index i)"
@@ -1959,7 +1908,6 @@ proof \<^marker>\<open>provenance human\<close> -
         using 1 2 3 4 5 by auto
     qed
 
-    provenance_in_proof ai_human
     show ?case
       apply (rule conjI)
       apply (rule conjI)
@@ -1967,8 +1915,7 @@ proof \<^marker>\<open>provenance human\<close> -
         apply (insert ssp)
         unfolding s comp_def start_edge_effect_alt
         apply (rule start_start_postI)
-        provenance_in_proof human
-        subgoal
+        subgoal \<^marker>\<open>provenance human\<close>
           apply (frule start_start_pre_dests(1))
           apply (erule start_start_invs_maintained)
           subgoal apply (erule happening_invs_maintained)
@@ -2019,7 +1966,7 @@ proof \<^marker>\<open>provenance human\<close> -
             apply (subst nth_list_update_neq)
             using sij_in_act nth_actions_unique sij_ran sij_starting_index index_case_disj by blast+
           done
-        subgoal for p
+        subgoal \<^marker>\<open>provenance human\<close> for p
           apply (subst starting_part_updated_prop_state_Suc)
           using i sij_starting_index sij_ran apply auto[4]
           apply (cases "p \<in> set (adds (at_start (actions ! (start_indices ! j))))")
@@ -2041,25 +1988,25 @@ proof \<^marker>\<open>provenance human\<close> -
           apply (drule start_start_pre_dests(2))
           unfolding starting_part_updated_prop_state_def[OF i] prop_state_def starting_part_updated_state_seq_def[OF i]
           by simp+
-        subgoal 
+        subgoal \<^marker>\<open>provenance human\<close> 
           apply (subst map_upds_apply_nontin, force simp: variables_unique)+
           using updated_active_before_Suc i sij_starting_index sij_ran
           by (auto simp: start_start_pre_dests)
-        subgoal for k
+        subgoal \<^marker>\<open>provenance human\<close> for k
           apply (cases "k = start_indices ! j")
           using sij_L start_start_pre_dests by auto
-        subgoal for k
+        subgoal \<^marker>\<open>provenance human\<close> for k
           apply (subst act_clock_pre_happ_simps)
           apply (subst fun_upd_other)
            apply (intro clocks_unique)
           using nth_actions_unique sij_L start_start_pre_dests by auto
-        subgoal for k
+        subgoal \<^marker>\<open>provenance human\<close> for k
           apply (cases "k = start_indices ! j")
           using sij_L start_start_pre_dests by auto
-        subgoal for k
+        subgoal \<^marker>\<open>provenance human\<close> for k
           apply (cases "k = start_indices ! j")
           using sij_L start_start_pre_dests by auto
-        done
+        done \<^marker>\<open>provenance human\<close>
       subgoal
         unfolding s comp_def start_edge_effect_alt
         apply (simp only: LvP.simps)
@@ -2071,8 +2018,7 @@ proof \<^marker>\<open>provenance human\<close> -
       subgoal
         apply (insert ssp jlen)
         unfolding s comp_def start_edge_effect_alt
-        provenance_in_proof human
-        apply (rule single_step_intro)
+        apply \<^marker>\<open>provenance human\<close> (rule single_step_intro)
         unfolding prod.case
         apply (rule non_t_step_intro[where a = "Internal (STR '''')"])
         unfolding net_impl.sem_def
@@ -2081,19 +2027,15 @@ proof \<^marker>\<open>provenance human\<close> -
                     apply (subst conv_trans[where p = "Suc (start_indices ! j)"])
         using sij_ran length_net_automata apply simp
                     apply (rule image_eqI[where x = "start_edge (actions ! (start_indices ! j))"])
-                     provenance_in_proof ai_human
-                     apply (simp add: start_edge_def Let_def prod.case)
-                    provenance_in_proof human
-                    apply (simp add: sij_ran nth_auto_trans)
+                     apply \<^marker>\<open>provenance ai_human\<close> (simp add: start_edge_def Let_def prod.case)
+                    apply \<^marker>\<open>provenance human\<close> (simp add: sij_ran nth_auto_trans)
         subgoal apply (intro disjI2 strip)
           apply (subst conv_committed, simp)
           apply (subst no_committed, simp)
           by auto
         subgoal apply (rule check_bexp_Cons)
-           provenance_in_proof ai_human
-           apply (force intro: v_pl_cond_sat[OF lv] start_start_pre_dests start_start_invs_dests happening_invs_dests)
-          provenance_in_proof human
-          by (auto intro: check_bexp_all_append v_pre_conds_sat v_lock_conds_sat start_start_pre_dests start_start_invs_dests)
+           apply \<^marker>\<open>provenance ai_human\<close> (force intro: v_pl_cond_sat[OF lv] start_start_pre_dests start_start_invs_dests happening_invs_dests)
+          by \<^marker>\<open>provenance human\<close> (auto intro: check_bexp_all_append v_pre_conds_sat v_lock_conds_sat start_start_pre_dests start_start_invs_dests)
         subgoal using mutex_conds_sat by auto
         subgoal using conv_invs no_invs by auto
         subgoal by (auto intro: start_start_pre_dests sij_starting_index sij_ran)
@@ -2101,10 +2043,9 @@ proof \<^marker>\<open>provenance human\<close> -
         subgoal by simp
         subgoal by simp
         subgoal using is_upds by auto
-        provenance_in_proof ai_human
-        subgoal using bounded_after unfolding v'_def by simp
-        subgoal by (rule Lv_conds_dests(3)[OF lv])
-        by simp
+        subgoal \<^marker>\<open>provenance ai_human\<close> using bounded_after unfolding v'_def by simp
+        subgoal \<^marker>\<open>provenance ai_human\<close> by (rule Lv_conds_dests(3)[OF lv])
+        by \<^marker>\<open>provenance ai_human\<close> simp
       done
   next
     case (2 j s)
@@ -2112,9 +2053,8 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 2)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      unfolding comp_def
-      apply (induction s)
+      unfolding \<^marker>\<open>provenance human\<close> comp_def
+      apply \<^marker>\<open>provenance human\<close> (induction s)
       subgoal for L v c
         apply (elim conjE)
         apply (rule start_start_preI)
@@ -2153,9 +2093,8 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 3)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      unfolding comp_def
-      apply (induction x)
+      unfolding \<^marker>\<open>provenance human\<close> comp_def
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule start_start_preI)
@@ -2183,9 +2122,8 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 4)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      unfolding comp_def
-      apply (induction x)
+      unfolding \<^marker>\<open>provenance human\<close> comp_def
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule happening_post_start_startsI)
@@ -2216,27 +2154,24 @@ proof \<^marker>\<open>provenance human\<close> -
       done
   next
     case (5 x)
-    provenance_in_proof human
-    hence no_starting_indices: "set start_indices = {}" by simp
-    hence "planning_sem.starting_actions_at (planning_sem.time_index i) = {}"
+    hence \<^marker>\<open>provenance human\<close> no_starting_indices: "set start_indices = {}" by simp
+    hence \<^marker>\<open>provenance human\<close> "planning_sem.starting_actions_at (planning_sem.time_index i) = {}"
       apply -
       unfolding start_indices planning_sem.starting_actions_at_def is_starting_index_def 
       apply (subst set_conv_nth)
       by auto
-    hence no_starting: "planning_sem.starting_actions_at (planning_sem.time_index i) = {}"
+    hence \<^marker>\<open>provenance human\<close> no_starting: "planning_sem.starting_actions_at (planning_sem.time_index i) = {}"
            "planning_sem.starting_snaps_at (planning_sem.time_index i) = {}" 
       using planning_sem.starting_snaps_at_def by auto
 
-    have not_starting: "\<not>is_starting_index (planning_sem.time_index i) j" if "j < length actions" for j 
+    have \<^marker>\<open>provenance human\<close> not_starting: "\<not>is_starting_index (planning_sem.time_index i) j" if "j < length actions" for j 
       apply (insert that no_starting_indices) 
       apply (subst (asm) start_indices)  by simp
-    show ?case 
+    show \<^marker>\<open>provenance human\<close> ?case 
       apply (insert 5)
-      provenance_in_proof ai_human
-      apply (rule conjI)
+      apply \<^marker>\<open>provenance ai_human\<close> (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule happening_post_start_startsI)
@@ -2249,7 +2184,7 @@ proof \<^marker>\<open>provenance human\<close> -
       done
       subgoal by simp
       done
-  next
+  next \<^marker>\<open>provenance human\<close>
     case (6 x)
     show ?case 
       apply (insert 6)
@@ -2259,7 +2194,7 @@ proof \<^marker>\<open>provenance human\<close> -
       subgoal by simp
       done
   qed
-qed
+qed \<^marker>\<open>provenance ai_human\<close>
 
 lemma end_ends_possible:
   assumes "graph_impl.steps xs \<and> happening_pre_end_ends i (last xs) \<and> LvP (last xs)"
@@ -2307,8 +2242,7 @@ proof \<^marker>\<open>provenance human\<close> -
   have nat_leE: thesis if  "x \<le> y" "x < y \<Longrightarrow> thesis" "x = y \<Longrightarrow> thesis"  for x y::nat and thesis using that by linarith
   have nat_less_SucE: thesis if "x < Suc y" "x = y \<Longrightarrow> thesis" "x < y \<Longrightarrow> thesis" for x y::nat and thesis using that by linarith
 
-  provenance_in_proof ai_human
-  show ?thesis
+  show \<^marker>\<open>provenance ai_human\<close> ?thesis
   proof (rule steps_seq.ext_seq_comp_seq_apply_induct_list_prop_composable[
         where R = "\<lambda>s. happening_pre_end_ends i s \<and> LvP s" 
           and S = "\<lambda>s. happening_post_end_ends i s \<and> LvP s"
@@ -2320,39 +2254,37 @@ proof \<^marker>\<open>provenance human\<close> -
         OF assms(1)], 
       goal_cases)
     case j: (1 j s)
-    provenance_in_proof human
-    have eij_set: "end_indices ! j \<in> set end_indices"  using j by auto
-    with image_end_indices_conv_actions
-    have *: "(actions ! (end_indices ! j)) \<in> planning_sem.ending_actions_at (planning_sem.time_index i)" using j by blast
+    have \<^marker>\<open>provenance human\<close> eij_set: "end_indices ! j \<in> set end_indices"  using j by auto
+    with \<^marker>\<open>provenance human\<close> image_end_indices_conv_actions
+    have \<^marker>\<open>provenance human\<close> *: "(actions ! (end_indices ! j)) \<in> planning_sem.ending_actions_at (planning_sem.time_index i)" using j by blast
     
-    hence eij_ending: "planning_sem.is_ending_action (planning_sem.time_index i) (actions ! (end_indices ! j))"  
+    hence \<^marker>\<open>provenance human\<close> eij_ending: "planning_sem.is_ending_action (planning_sem.time_index i) (actions ! (end_indices ! j))"  
       and eij_in_act[intro]: "actions ! (end_indices ! j) \<in> set actions"  using * planning_sem.ending_actions_at_def j by auto
 
-    have eij_ending_index: "is_ending_index (planning_sem.time_index i) (end_indices ! j)" apply (insert eij_set) apply (subst (asm) (2) end_indices) by simp
+    have \<^marker>\<open>provenance human\<close> eij_ending_index: "is_ending_index (planning_sem.time_index i) (end_indices ! j)" apply (insert eij_set) apply (subst (asm) (2) end_indices) by simp
 
-    have eij_ran: "end_indices ! j < length actions" 
+    have \<^marker>\<open>provenance human\<close> eij_ran: "end_indices ! j < length actions" 
       apply (insert eij_set)
       apply (subst (asm) (2) end_indices)
       by simp
 
-      have adds_in_props: "set (adds (at_end (actions ! (end_indices ! j)))) \<subseteq> set props"
+      have \<^marker>\<open>provenance human\<close> adds_in_props: "set (adds (at_end (actions ! (end_indices ! j)))) \<subseteq> set props"
         and dels_in_props: "set (dels (at_end (actions ! (end_indices ! j)))) \<subseteq> set props"
         and pre_in_props: "set (pre (at_end (actions ! (end_indices ! j)))) \<subseteq> set props"
         using acts_ref_props using eij_in_act planning_sem.act_ref_props_def planning_sem.snap_ref_props_def by auto
 
 
-    provenance_in_proof ai
-    have eep: "end_end_pre i (end_indices ! j) s" using j by (simp add: comp_def)
-    have lvp: "LvP s" using j by simp
+    have \<^marker>\<open>provenance ai\<close> eep: "end_end_pre i (end_indices ! j) s" using j by (simp add: comp_def)
+    have \<^marker>\<open>provenance ai\<close> lvp: "LvP s" using j by simp
 
-    obtain L v c where
+    obtain \<^marker>\<open>provenance ai\<close> L v c where
       s: "s = (L, v, c)" using prod_cases3 by blast
 
-    have lv: "Lv_conds L v" using lvp unfolding s by simp
-    have eij_L: "Suc (end_indices ! j) < length L"
+    have \<^marker>\<open>provenance ai\<close> lv: "Lv_conds L v" using lvp unfolding s by simp
+    have \<^marker>\<open>provenance ai\<close> eij_L: "Suc (end_indices ! j) < length L"
       using Lv_conds_dests(1)[OF lv] eij_ran by simp
 
-    define v' where "v' = (v(acts_active \<mapsto> plus_int (the (v acts_active)) (- 1),
+    define \<^marker>\<open>provenance ai\<close> v' where "v' = (v(acts_active \<mapsto> plus_int (the (v acts_active)) (- 1),
         map prop_to_var (dels (at_end (actions ! (end_indices ! j)))) [\<mapsto>] map (\<lambda>x. 0) (map prop_to_var (dels (at_end (actions ! (end_indices ! j))))),
         map prop_to_var (adds (at_end (actions ! (end_indices ! j)))) [\<mapsto>] map (\<lambda>x. 1) (map prop_to_var (adds (at_end (actions ! (end_indices ! j)))))))"
 
@@ -2381,8 +2313,7 @@ proof \<^marker>\<open>provenance human\<close> -
           by auto
         done
 
-    provenance_in_proof human
-    have v_pre_conds_sat: "Simple_Expressions.check_bexp w (bexp_and_all (map (is_prop_ab 1) (pre (at_end (actions ! (end_indices ! j)))))) True"
+    have \<^marker>\<open>provenance human\<close> v_pre_conds_sat: "Simple_Expressions.check_bexp w (bexp_and_all (map (is_prop_ab 1) (pre (at_end (actions ! (end_indices ! j)))))) True"
       if prop_state: "\<forall>p. p \<in> set props \<and> prop_to_var p \<in> dom (map_of net_bounds) \<longrightarrow> w (prop_to_var p) = Some (ending_part_updated_prop_state i (end_indices ! j) p)" for w
     proof -
       { fix p
@@ -2405,7 +2336,7 @@ proof \<^marker>\<open>provenance human\<close> -
       thus ?thesis using check_bexp_all by blast
     qed
 
-    have v_lock_conds_sat: 
+    have \<^marker>\<open>provenance human\<close> v_lock_conds_sat: 
         "check_bexp w (bexp_and_all (map (is_prop_lock_ab 0) 
                         (filter (\<lambda>p. p \<notin> set (adds (at_end (actions ! (end_indices ! j))))) (dels (at_end (actions ! (end_indices ! j))))))) True"
       if locked: "\<forall>p. p \<in> set props \<and> prop_to_lock p \<in> dom (map_of net_bounds) \<longrightarrow> w (prop_to_lock p) = Some (int (planning_sem.locked_during (planning_sem.time_index i) p))" for w
@@ -2439,7 +2370,7 @@ proof \<^marker>\<open>provenance human\<close> -
       thus ?thesis using check_bexp_all by blast
     qed
 
-    have is_upds: "is_upds v ((acts_active, binop plus_int (var acts_active) (exp.const (- 1))) # map (set_prop_ab 0) (dels (at_end (actions ! (end_indices ! j)))) @ map (set_prop_ab 1) (adds (at_end (actions ! (end_indices ! j)))))
+    have \<^marker>\<open>provenance human\<close> is_upds: "is_upds v ((acts_active, binop plus_int (var acts_active) (exp.const (- 1))) # map (set_prop_ab 0) (dels (at_end (actions ! (end_indices ! j)))) @ map (set_prop_ab 1) (adds (at_end (actions ! (end_indices ! j)))))
    (v(acts_active \<mapsto> plus_int (the (v acts_active)) (- 1), map prop_to_var (dels (at_end (actions ! (end_indices ! j)))) [\<mapsto>] map (\<lambda>x. 0) (map prop_to_var (dels (at_end (actions ! (end_indices ! j))))),
         map prop_to_var (adds (at_end (actions ! (end_indices ! j)))) [\<mapsto>] map (\<lambda>x. 1) (map prop_to_var (adds (at_end (actions ! (end_indices ! j)))))))"
     proof (rule is_upds.intros(2)[of _ _ "(v(acts_active \<mapsto> plus_int (the (v acts_active)) (- 1)))"], goal_cases)
@@ -2470,15 +2401,13 @@ proof \<^marker>\<open>provenance human\<close> -
         by auto
     qed
 
-    provenance_in_proof ai_human
     show ?case
       apply (rule conjI)
       apply (rule conjI)
       subgoal
         apply (insert eep)
         unfolding s comp_def end_edge_effect_alt
-        provenance_in_proof human
-        apply (rule end_end_postI)
+        apply \<^marker>\<open>provenance human\<close> (rule end_end_postI)
         subgoal apply (frule end_end_pre_dests(1))
           apply (erule end_end_invs_maintained)
           subgoal
@@ -2534,8 +2463,7 @@ proof \<^marker>\<open>provenance human\<close> -
       subgoal
         apply (insert eep)
         unfolding s comp_def end_edge_effect_alt
-        provenance_in_proof human
-        apply (rule single_step_intro)
+        apply \<^marker>\<open>provenance human\<close> (rule single_step_intro)
         unfolding prod.case
         apply (rule non_t_step_intro[where a = "Internal (STR '''')"])
         unfolding net_impl.sem_def
@@ -2544,16 +2472,12 @@ proof \<^marker>\<open>provenance human\<close> -
                     apply (subst conv_trans[where p = "Suc (end_indices ! j)"])
                      apply (simp add: eij_ran length_net_automata)
                     apply (rule image_eqI[where x = "end_edge (actions ! (end_indices ! j))"])
-                     provenance_in_proof ai_human
-                     apply (simp add: end_edge_def Let_def prod.case)
-                    provenance_in_proof human
-                    apply (simp add: eij_ran nth_auto_trans)
+                     apply \<^marker>\<open>provenance ai_human\<close> (simp add: end_edge_def Let_def prod.case)
+                    apply \<^marker>\<open>provenance human\<close> (simp add: eij_ran nth_auto_trans)
         subgoal by (intro disjI2 strip) ((subst conv_committed no_committed | simp)+)
         subgoal  apply (rule check_bexp_Cons)
-           provenance_in_proof ai_human
-           apply (force intro: v_pl_cond_sat[OF lv] end_end_pre_dests end_end_invs_dests happening_invs_dests)
-          provenance_in_proof human
-          by (auto intro: check_bexp_all_append v_pre_conds_sat v_lock_conds_sat end_end_pre_dests end_end_invs_dests)
+           apply \<^marker>\<open>provenance ai_human\<close> (force intro: v_pl_cond_sat[OF lv] end_end_pre_dests end_end_invs_dests happening_invs_dests)
+          by \<^marker>\<open>provenance human\<close> (auto intro: check_bexp_all_append v_pre_conds_sat v_lock_conds_sat end_end_pre_dests end_end_invs_dests)
         subgoal by simp
         subgoal using conv_invs no_invs by force
         subgoal using eij_ran eij_ending_index by (auto intro: end_end_pre_dests)
@@ -2561,10 +2485,9 @@ proof \<^marker>\<open>provenance human\<close> -
         subgoal by auto
         subgoal by auto
         subgoal using is_upds by blast
-        provenance_in_proof ai_human
-        subgoal using bounded_after unfolding v'_def by simp
-        subgoal by (rule Lv_conds_dests(3)[OF lv])
-        apply simp
+        subgoal \<^marker>\<open>provenance ai_human\<close> using bounded_after unfolding v'_def by simp
+        subgoal \<^marker>\<open>provenance ai_human\<close> by (rule Lv_conds_dests(3)[OF lv])
+        apply \<^marker>\<open>provenance ai_human\<close> simp
         done
       done
   next
@@ -2573,9 +2496,8 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 2)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      unfolding comp_def
-      apply (induction s)
+      unfolding \<^marker>\<open>provenance human\<close> comp_def
+      apply \<^marker>\<open>provenance human\<close> (induction s)
       subgoal for L v c
         apply (elim conjE)
         apply (rule end_end_preI)
@@ -2607,9 +2529,8 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 3)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      unfolding comp_def
-      apply (induction x)
+      unfolding \<^marker>\<open>provenance human\<close> comp_def
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule end_end_preI)
@@ -2635,9 +2556,8 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 4)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      unfolding comp_def
-      apply (induction x)
+      unfolding \<^marker>\<open>provenance human\<close> comp_def
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule happening_post_end_endsI)
@@ -2665,28 +2585,25 @@ proof \<^marker>\<open>provenance human\<close> -
       done
   next
     case (5 x)
-    provenance_in_proof human
-    hence no_ending_indices: "set end_indices = {}" by simp
-    hence "planning_sem.ending_actions_at (planning_sem.time_index i) = {}"
+    hence \<^marker>\<open>provenance human\<close> no_ending_indices: "set end_indices = {}" by simp
+    hence \<^marker>\<open>provenance human\<close> "planning_sem.ending_actions_at (planning_sem.time_index i) = {}"
       apply -
       unfolding end_indices planning_sem.ending_actions_at_def is_ending_index_def 
       apply (subst set_conv_nth)
       by auto
-    hence no_ending: "planning_sem.ending_actions_at (planning_sem.time_index i) = {}"
+    hence \<^marker>\<open>provenance human\<close> no_ending: "planning_sem.ending_actions_at (planning_sem.time_index i) = {}"
            "planning_sem.ending_snaps_at (planning_sem.time_index i) = {}" 
       using planning_sem.ending_snaps_at_def by auto
 
-    have not_ending: "\<not>is_ending_index (planning_sem.time_index i) j" if "j < length actions" for j 
+    have \<^marker>\<open>provenance human\<close> not_ending: "\<not>is_ending_index (planning_sem.time_index i) j" if "j < length actions" for j 
       apply (insert that no_ending_indices) 
       apply (subst (asm) end_indices)  by simp
 
-    show ?case 
+    show \<^marker>\<open>provenance human\<close> ?case 
       apply (insert 5)
-      provenance_in_proof ai_human
-      apply (rule conjI)
+      apply \<^marker>\<open>provenance ai_human\<close> (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule happening_post_end_endsI)
@@ -2701,14 +2618,13 @@ proof \<^marker>\<open>provenance human\<close> -
       done
       subgoal by simp
       done
-  next
+  next \<^marker>\<open>provenance human\<close>
     case (6 x)
     show ?case 
       apply (insert 6)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x) 
+      apply \<^marker>\<open>provenance human\<close> (induction x) 
       subgoal for L v c
         apply (elim conjE)
         apply (rule happening_pre_start_endsI)
@@ -2722,7 +2638,7 @@ proof \<^marker>\<open>provenance human\<close> -
       subgoal by simp
       done
   qed
-qed
+qed \<^marker>\<open>provenance ai_human\<close>
 
 lemma start_ends_possible:
   assumes "graph_impl.steps xs \<and> happening_pre_start_ends i (last xs) \<and> LvP (last xs)"
@@ -2771,8 +2687,7 @@ proof \<^marker>\<open>provenance human\<close> -
 
 
   have nat_leE: thesis if  "x \<le> y" "x < y \<Longrightarrow> thesis" "x = y \<Longrightarrow> thesis"  for x y::nat and thesis using that by linarith
-  provenance_in_proof ai_human
-  show ?thesis
+  show \<^marker>\<open>provenance ai_human\<close> ?thesis
   proof (rule steps_seq.ext_seq_comp_seq_apply_induct_list_prop_composable[
         where R = "\<lambda>s. happening_pre_start_ends i s \<and> LvP s" 
           and S = "\<lambda>s. happening_post_start_ends i s \<and> LvP s"
@@ -2783,29 +2698,27 @@ proof \<^marker>\<open>provenance human\<close> -
           simplified length_map nth_map,
           OF assms(1)], goal_cases)
     case j: (1 j s)
-      provenance_in_proof human
-      have sij_set: "start_indices ! j \<in> set start_indices"  using j by auto
-      with image_start_indices_conv_actions
-      have *: "(actions ! (start_indices ! j)) \<in> planning_sem.starting_actions_at (planning_sem.time_index i)" using j by blast
+      have \<^marker>\<open>provenance human\<close> sij_set: "start_indices ! j \<in> set start_indices"  using j by auto
+      with \<^marker>\<open>provenance human\<close> image_start_indices_conv_actions
+      have \<^marker>\<open>provenance human\<close> *: "(actions ! (start_indices ! j)) \<in> planning_sem.starting_actions_at (planning_sem.time_index i)" using j by blast
       
-      hence sij_starting: "planning_sem.is_starting_action (planning_sem.time_index i) (actions ! (start_indices ! j))"  
+      hence \<^marker>\<open>provenance human\<close> sij_starting: "planning_sem.is_starting_action (planning_sem.time_index i) (actions ! (start_indices ! j))"  
         and sij_in_act[intro]: "actions ! (start_indices ! j) \<in> set actions"  using * planning_sem.starting_actions_at_def j by auto
   
-      have sij_starting_index: "is_starting_index (planning_sem.time_index i) (start_indices ! j)" apply (insert sij_set) apply (subst (asm) (2) start_indices) by simp
+      have \<^marker>\<open>provenance human\<close> sij_starting_index: "is_starting_index (planning_sem.time_index i) (start_indices ! j)" apply (insert sij_set) apply (subst (asm) (2) start_indices) by simp
   
-      have sij_ran: "start_indices ! j < length actions" 
+      have \<^marker>\<open>provenance human\<close> sij_ran: "start_indices ! j < length actions" 
         apply (insert sij_set)
         apply (subst (asm) (2) start_indices)
         by simp
 
-      have adds_in_props: "set (adds (at_end (actions ! (start_indices ! j)))) \<subseteq> set props"
+      have \<^marker>\<open>provenance human\<close> adds_in_props: "set (adds (at_end (actions ! (start_indices ! j)))) \<subseteq> set props"
         and dels_in_props: "set (dels (at_end (actions ! (start_indices ! j)))) \<subseteq> set props"
         and pre_in_props: "set (pre (at_end (actions ! (start_indices ! j)))) \<subseteq> set props"
         and over_all_in_props: "set (over_all (actions ! (start_indices ! j))) \<subseteq> set props"
         using acts_ref_props using sij_in_act planning_sem.act_ref_props_def planning_sem.snap_ref_props_def by auto
 
 
-    provenance_in_proof ai_human
     have sep: "start_end_pre i (start_indices ! j) s" using j by (simp add: comp_def)
     have lvp: "LvP s" using j by simp
 
@@ -2819,10 +2732,9 @@ proof \<^marker>\<open>provenance human\<close> -
     have *: "start_end_pre i (start_indices ! j) (L, v, c)" using sep unfolding s by simp
     have **: "start_end_invs i (L, v, c)" using start_end_pre_dests * by auto
 
-    provenance_in_proof human
-    define v' where "v' = (v(map prop_to_lock (over_all (actions ! (start_indices ! j))) [\<mapsto>] map (\<lambda>x. plus_int (the (v x)) 1) (map prop_to_lock (over_all (actions ! (start_indices ! j))))))"
+    define \<^marker>\<open>provenance human\<close> v' where "v' = (v(map prop_to_lock (over_all (actions ! (start_indices ! j))) [\<mapsto>] map (\<lambda>x. plus_int (the (v x)) 1) (map prop_to_lock (over_all (actions ! (start_indices ! j))))))"
 
-    have variables_locked_after: "v' (prop_to_lock p) = Some (int (updated_locked_during i (Suc (start_indices ! j)) p))" 
+    have \<^marker>\<open>provenance human\<close> variables_locked_after: "v' (prop_to_lock p) = Some (int (updated_locked_during i (Suc (start_indices ! j)) p))" 
       if p_in_vars: "prop_to_lock p \<in> dom (map_of net_bounds)" and p_in_props: "p \<in> set props" 
       for p
     proof (cases "p \<in> set (over_all (actions ! (start_indices ! j)))")
@@ -2853,10 +2765,10 @@ proof \<^marker>\<open>provenance human\<close> -
       show ?thesis using p_in_vars  using start_end_pre_dests(2)[OF * p_in_props] by auto  
     qed
 
-    have bounded_after: "Simple_Network_Language.bounded (map_of net_bounds) v'"
+    have \<^marker>\<open>provenance human\<close> bounded_after: "Simple_Network_Language.bounded (map_of net_bounds) v'"
     proof (rule updated_bounded[OF _ _ v'_def], goal_cases)
       case 1
-      show ?case by \<^marker>\<open>provenance ai_human\<close> (rule Lv_conds_dests(3)[OF lv])
+      show \<^marker>\<open>provenance human\<close> ?case by \<^marker>\<open>provenance ai_human\<close> (rule Lv_conds_dests(3)[OF lv])
     next
       case 2
       then show ?case by simp
@@ -2882,7 +2794,7 @@ proof \<^marker>\<open>provenance human\<close> -
       done
     qed 
 
-    have upds: "is_upds v (map (inc_prop_lock_ab 1) (over_all (actions ! (start_indices ! j)))) (v(map prop_to_lock (over_all (actions ! (start_indices ! j))) [\<mapsto>] map (\<lambda>x. plus_int (the (v x)) 1) (map prop_to_lock (over_all (actions ! (start_indices ! j))))))"
+    have \<^marker>\<open>provenance human\<close> upds: "is_upds v (map (inc_prop_lock_ab 1) (over_all (actions ! (start_indices ! j)))) (v(map prop_to_lock (over_all (actions ! (start_indices ! j))) [\<mapsto>] map (\<lambda>x. plus_int (the (v x)) 1) (map prop_to_lock (over_all (actions ! (start_indices ! j))))))"
     proof (rule is_upds_inc_vars)
       show "set (map prop_to_lock (over_all (actions ! (start_indices ! j)))) \<subseteq> dom v"
       proof (intro subsetI)
@@ -2906,7 +2818,7 @@ proof \<^marker>\<open>provenance human\<close> -
         unfolding comp_def map_map by simp
     qed 
 
-    have v_pre_sat: "check_bexp v  (bexp_and_all (map (is_prop_ab 1) (over_all (actions ! (start_indices ! j))))) True"
+    have \<^marker>\<open>provenance human\<close> v_pre_sat: "check_bexp v  (bexp_and_all (map (is_prop_ab 1) (over_all (actions ! (start_indices ! j))))) True"
     proof (intro check_bexp_all ballI)
       { fix p
         assume a: "p \<in> set (over_all (actions ! (start_indices ! j)))"
@@ -2935,7 +2847,6 @@ proof \<^marker>\<open>provenance human\<close> -
         by blast
     qed
 
-    provenance_in_proof ai_human
     show ?case
       apply (rule conjI)
       apply (rule conjI)
@@ -2944,8 +2855,7 @@ proof \<^marker>\<open>provenance human\<close> -
         unfolding s comp_def edge_2_effect_alt
         apply (rule start_end_postI)
         subgoal
-          provenance_in_proof human
-          apply (rule start_end_invs_maintained[OF **])
+          apply \<^marker>\<open>provenance human\<close> (rule start_end_invs_maintained[OF **])
           subgoal
             apply (erule happening_invs_maintained)
                apply auto[4]
@@ -2985,8 +2895,7 @@ proof \<^marker>\<open>provenance human\<close> -
       subgoal
         apply (insert sep)
         unfolding s comp_def edge_2_effect_alt
-        provenance_in_proof human
-        apply (rule single_step_intro)
+        apply \<^marker>\<open>provenance human\<close> (rule single_step_intro)
         unfolding prod.case
         apply (rule non_t_step_intro[where a = "Internal (STR '''')"])
         unfolding net_impl.sem_def
@@ -2995,17 +2904,13 @@ proof \<^marker>\<open>provenance human\<close> -
                     apply (subst conv_trans[where p = "Suc (start_indices ! j)"])
                      apply (simp add: sij_ran length_net_automata)
                     apply (rule image_eqI[where x = "edge_2 (actions ! (start_indices ! j))"])
-                     provenance_in_proof ai_human
-                     apply (simp add: edge_2_def Let_def prod.case)
-                    provenance_in_proof human
-                    apply (simp add: sij_ran nth_auto_trans)
+                     apply \<^marker>\<open>provenance ai_human\<close> (simp add: edge_2_def Let_def prod.case)
+                    apply \<^marker>\<open>provenance human\<close> (simp add: sij_ran nth_auto_trans)
         subgoal apply (intro disjI2 strip)
           by (subst conv_committed no_committed | simp)+
         subgoal apply (rule check_bexp_Cons)
-           provenance_in_proof ai_human
-           apply (force intro: v_pl_cond_sat[OF lv] start_end_pre_dests start_end_invs_dests happening_invs_dests)
-          provenance_in_proof human
-          using v_pre_sat by simp
+           apply \<^marker>\<open>provenance ai_human\<close> (force intro: v_pl_cond_sat[OF lv] start_end_pre_dests start_end_invs_dests happening_invs_dests)
+          using \<^marker>\<open>provenance human\<close> v_pre_sat by \<^marker>\<open>provenance human\<close> simp
         subgoal by simp
         subgoal using conv_invs no_invs by auto
         subgoal using start_end_pre_dests sij_starting_index sij_ran by auto
@@ -3013,10 +2918,9 @@ proof \<^marker>\<open>provenance human\<close> -
         subgoal by simp
         subgoal by simp
         subgoal by (rule upds)
-        provenance_in_proof ai_human
-        subgoal using bounded_after unfolding v'_def by simp
-        subgoal by (rule Lv_conds_dests(3)[OF lv])
-        apply simp
+        subgoal \<^marker>\<open>provenance ai_human\<close> using bounded_after unfolding v'_def by simp
+        subgoal \<^marker>\<open>provenance ai_human\<close> by (rule Lv_conds_dests(3)[OF lv])
+        apply \<^marker>\<open>provenance ai_human\<close> simp
         done
       done
   next
@@ -3025,9 +2929,8 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 2)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      unfolding comp_def
-      apply (induction s)
+      unfolding \<^marker>\<open>provenance human\<close> comp_def
+      apply \<^marker>\<open>provenance human\<close> (induction s)
       subgoal for L v c
         apply (elim conjE)
         apply (rule start_end_preI)
@@ -3055,9 +2958,8 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 3)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      unfolding comp_def
-      apply (induction x)
+      unfolding \<^marker>\<open>provenance human\<close> comp_def
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (intro start_end_preI)
@@ -3078,9 +2980,8 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (insert 4)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      unfolding comp_def
-      apply (induction x)
+      unfolding \<^marker>\<open>provenance human\<close> comp_def
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (rule happening_post_start_endsI)
@@ -3102,27 +3003,24 @@ proof \<^marker>\<open>provenance human\<close> -
       done
   next
     case (5 x)
-    provenance_in_proof human
-    hence no_starting_indices: "set start_indices = {}" by simp
-    hence "planning_sem.starting_actions_at (planning_sem.time_index i) = {}"
+    hence \<^marker>\<open>provenance human\<close> no_starting_indices: "set start_indices = {}" by simp
+    hence \<^marker>\<open>provenance human\<close> "planning_sem.starting_actions_at (planning_sem.time_index i) = {}"
       apply -
       unfolding start_indices planning_sem.starting_actions_at_def is_starting_index_def 
       apply (subst set_conv_nth)
       by auto
-    hence no_starting: "planning_sem.starting_actions_at (planning_sem.time_index i) = {}"
+    hence \<^marker>\<open>provenance human\<close> no_starting: "planning_sem.starting_actions_at (planning_sem.time_index i) = {}"
            "planning_sem.starting_snaps_at (planning_sem.time_index i) = {}" 
       using planning_sem.starting_snaps_at_def by auto
 
-    have not_starting: "\<not>is_starting_index (planning_sem.time_index i) j" if "j < length actions" for j 
+    have \<^marker>\<open>provenance human\<close> not_starting: "\<not>is_starting_index (planning_sem.time_index i) j" if "j < length actions" for j 
       apply (insert that no_starting_indices) 
       apply (subst (asm) start_indices)  by simp
-    show ?case 
+    show \<^marker>\<open>provenance human\<close> ?case 
       apply (insert 5)
-      provenance_in_proof ai_human
-      apply (rule conjI)
+      apply \<^marker>\<open>provenance ai_human\<close> (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (intro happening_post_start_endsI)
@@ -3132,27 +3030,25 @@ proof \<^marker>\<open>provenance human\<close> -
       done
       subgoal by simp
       done
-  next
+  next \<^marker>\<open>provenance human\<close>
     case (6 x)
     show ?case 
       apply (insert 6)
       apply (rule conjI)
       subgoal
-      provenance_in_proof human
-      apply (induction x)
+      apply \<^marker>\<open>provenance human\<close> (induction x)
       subgoal for L v c
         apply (elim conjE)
         apply (intro happening_postI, simp)
         subgoal by (blast intro: happening_post_start_ends_dests happening_invs_dests start_end_invs_dests)
         subgoal by (blast intro: happening_post_start_ends_dests happening_invs_dests start_end_invs_dests)
         subgoal by (blast intro: happening_post_start_ends_dests happening_invs_dests start_end_invs_dests)
-        provenance_in_proof ai_human
         \<comment> \<open>The \<open>off_loc\<close> location conjunct (\<open>closed_active_count = 0\<close>): the old
             \<open>blast intro: happening_invs_dests start_end_invs_dests\<close> diverges under the post-refactor goal
             shape, so discharge it by the same targeted case-split idiom as the \<open>running_loc\<close> conjunct
             below -- \<open>closed_active_count_0_happening_casesE\<close> splits into not-happening / ending /
             instant, each supplying \<open>L ! Suc k = off_loc\<close> from a single \<open>*_dests\<close> fact.\<close>
-        subgoal premises p for k
+        subgoal \<^marker>\<open>provenance ai_human\<close> premises p for k
           apply (rule planning_sem.closed_active_count_0_happening_casesE[OF nth_mem[OF p(3)] p(4)])
           unfolding index_case_defs[symmetric]
           subgoal
@@ -3161,7 +3057,7 @@ proof \<^marker>\<open>provenance human\<close> -
           subgoal using start_end_invs_dests(8)[OF happening_post_start_ends_dests(1)[OF p(1)]] p by blast
           subgoal using start_end_invs_dests(9)[OF happening_post_start_ends_dests(1)[OF p(1)]] p by blast
           done
-        subgoal premises p for k
+        subgoal \<^marker>\<open>provenance ai_human\<close> premises p for k
           apply (rule planning_sem.closed_active_count_1_happening_casesE[OF nth_mem[OF p(3)] p(4)])
           unfolding index_case_defs[symmetric]
           subgoal using happening_post_start_ends_dests(3)[OF p(1)] p by blast
@@ -3169,24 +3065,24 @@ proof \<^marker>\<open>provenance human\<close> -
             using happening_invs_dests(6)[OF start_end_invs_dests(1)[OF happening_post_start_ends_dests(1)[OF p(1)]]] p
             by blast
           done
-        subgoal premises p for k
+        subgoal \<^marker>\<open>provenance ai_human\<close> premises p for k
           apply (rule act_clock_post_happ_intros)
           unfolding index_case_defs[symmetric]
           using start_end_invs_dests(4,6)[OF happening_post_start_ends_dests(1)[OF p(1)]]
                 happening_invs_dests(1,3)[OF start_end_invs_dests(1)[OF happening_post_start_ends_dests(1)[OF p(1)]]] p
           by blast+
-        subgoal premises p for k
+        subgoal \<^marker>\<open>provenance ai_human\<close> premises p for k
           apply (rule act_clock_post_happ_intros)
           unfolding index_case_defs[symmetric]
           using start_end_invs_dests(5,7)[OF happening_post_start_ends_dests(1)[OF p(1)]]
                 happening_invs_dests(2,4)[OF start_end_invs_dests(1)[OF happening_post_start_ends_dests(1)[OF p(1)]]] p
           by blast+
-        done
+        done \<^marker>\<open>provenance ai_human\<close>
       done
       subgoal by simp
       done
   qed
-qed
+qed \<^marker>\<open>provenance ai_human\<close>
 
 end
 end

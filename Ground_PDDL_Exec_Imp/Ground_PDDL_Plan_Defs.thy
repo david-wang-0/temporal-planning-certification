@@ -357,21 +357,20 @@ next
 
   show ?case using 2 wf_M1 by (simp add: Let_def)
 next
-  provenance_in_proof ai
-  case (3 M t\<^sub>i t\<^sub>j ts \<pi>s M')
+  case \<^marker>\<open>provenance ai\<close> (3 M t\<^sub>i t\<^sub>j ts \<pi>s M')
 
-  have wf: "\<forall>a \<in> set (acts_of_temporal_plan_at t\<^sub>i \<pi>s). wf_ground_action a"
+  have \<^marker>\<open>provenance ai\<close> wf: "\<forall>a \<in> set (acts_of_temporal_plan_at t\<^sub>i \<pi>s). wf_ground_action a"
     using wf_acts_of_temporal_plan_at 3 by blast
 
-  have wf_M1: "wf_world_model (apply_eff (acts_of_temporal_plan_at t\<^sub>i \<pi>s) M)"
+  have \<^marker>\<open>provenance ai\<close> wf_M1: "wf_world_model (apply_eff (acts_of_temporal_plan_at t\<^sub>i \<pi>s) M)"
     using wf_apply_eff wf 3 by blast
 
-  have rec: "valid_temporal_state_seq (apply_eff (acts_of_temporal_plan_at t\<^sub>i \<pi>s) M) (t\<^sub>j # ts) \<pi>s M'"
+  have \<^marker>\<open>provenance ai\<close> rec: "valid_temporal_state_seq (apply_eff (acts_of_temporal_plan_at t\<^sub>i \<pi>s) M) (t\<^sub>j # ts) \<pi>s M'"
     using 3 by (simp add: Let_def)
 
-  show ?case
+  show \<^marker>\<open>provenance ai\<close> ?case
     using 3 wf_M1 rec by simp
-qed
+qed \<^marker>\<open>provenance ai\<close>
   (* Obtain some induced happening sequence, from a valid plan *)
   (* Every ground action of a plan at a time point is in the induced happening sequence *)
   (* The induced happening sequence is well formed *)
@@ -1484,25 +1483,23 @@ proof (induction a rule: ast_temporal_action_schema_induct_unfold)
     using simple_action_in_ref_plan by blast
   hence z: "SimpleActionSchema (ActionHead n ps) (SimpleActionBody pre eff) = the (resolve_temporal_action_schema n)" by simp
   have as_Nil: "as = []" using x plan_acts_no_args unfolding list_all_iff by (cases as) auto
-  provenance_in_proof ai
-  have "the (res_inst (SimplePlanAction n as)) \<in> set (acts_of_plan_at_simplified (rat_of_int t) tp)"
+  have \<^marker>\<open>provenance ai\<close> "the (res_inst (SimplePlanAction n as)) \<in> set (acts_of_plan_at_simplified (rat_of_int t) tp)"
     using acts_of_plan_at_simplified_res_instI[OF x] .
-  moreover
-  have "the (res_inst (SimplePlanAction n as)) = at_start_spec (SimpleActionSchema (ActionHead n ps) (SimpleActionBody pre eff))"
+  moreover \<^marker>\<open>provenance ai\<close>
+  have \<^marker>\<open>provenance ai\<close> "the (res_inst (SimplePlanAction n as)) = at_start_spec (SimpleActionSchema (ActionHead n ps) (SimpleActionBody pre eff))"
     unfolding as_Nil res_inst.simps at_start_spec.simps z[symmetric] by simp
-  ultimately show ?case by simp
-next
+  ultimately \<^marker>\<open>provenance ai\<close> show \<^marker>\<open>provenance ai\<close> ?case by simp
+next \<^marker>\<open>provenance ai\<close>
   case (DurativeActionSchema n ps dcs pre eff)
   then obtain as d where
     x: "(rat_of_int t, DurativePlanAction n as d) \<in> set tp" 
     and y: "resolve_temporal_action_schema n = Some (DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff))"
     using durative_action_in_ref_plan by blast
   hence z: "DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff) = the (resolve_temporal_action_schema n)" by simp
-  provenance_in_proof ai
-  have "at_start_spec (the (resolve_temporal_action_schema n)) \<in> set (acts_of_plan_at_simplified (rat_of_int t) tp)"
+  have \<^marker>\<open>provenance ai\<close> "at_start_spec (the (resolve_temporal_action_schema n)) \<in> set (acts_of_plan_at_simplified (rat_of_int t) tp)"
     using acts_of_plan_at_simplified_startI[OF x] .
-  thus ?case unfolding z[symmetric] by simp
-qed
+  thus \<^marker>\<open>provenance ai\<close> ?case unfolding z[symmetric] by simp
+qed \<^marker>\<open>provenance ai\<close>
 
 lemma \<^marker>\<open>provenance ai_human\<close> at_end_snap_at_t_if_durative:
   assumes "((DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff)), t, d) \<in> set ref_plan"
@@ -2292,10 +2289,9 @@ lemma plan_happ_seq_alt': "\<forall>s. s \<in> (imp_defs.rat_impl.happ_at imp_de
     \<or> s \<in> missing_ends t tp)"
   unfolding missing_ends_def
 proof (intro strip iffI CollectI; (elim disjE CollectE exE conjE)?)
-  provenance_in_proof human
-  fix s
-  assume a: "(t, s) \<in> imp_defs.rat_impl.plan_happ_seq" 
-  show "s \<in> set (acts_of_plan_at_simplified t tp) \<or> s \<in> {s. \<exists>a. (t, a) \<in> simple_acts tp \<and> Some s = map_option at_end_spec (resolve_temporal_action_schema (plan_action.name a))}"
+  fix \<^marker>\<open>provenance human\<close> s
+  assume \<^marker>\<open>provenance human\<close> a: "(t, s) \<in> imp_defs.rat_impl.plan_happ_seq" 
+  show \<^marker>\<open>provenance human\<close> "s \<in> set (acts_of_plan_at_simplified t tp) \<or> s \<in> {s. \<exists>a. (t, a) \<in> simple_acts tp \<and> Some s = map_option at_end_spec (resolve_temporal_action_schema (plan_action.name a))}"
   proof ((rule imp_defs.rat_impl.in_happ_seq_propE[OF a]; subst (asm) abstr_plan_def[symmetric]); elim ran_abstr_plan_ref_planE)
     show "\<And>a t d aa ta da. (aa, ta, da) \<in> set ref_plan 
       \<Longrightarrow> at_start_spec aa \<in> set (acts_of_plan_at_simplified (rat_of_int ta) tp) \<or> 
@@ -2333,7 +2329,7 @@ proof (intro strip iffI CollectI; (elim disjE CollectE exE conjE)?)
         using at_end_snap_at_t_if_durative[OF b] by simp
     qed
   qed
-next
+next \<^marker>\<open>provenance human\<close>
   fix s
   assume s: "s \<in> set (acts_of_plan_at_simplified t tp)"
   consider n as where "(t, SimplePlanAction n as) \<in> set tp" "s = the (res_inst (SimplePlanAction n as))"
@@ -2417,16 +2413,14 @@ next
       unfolding s td a(2) using a(2) plan_action.sel td by auto
   qed
 next
-  provenance_in_proof human
-  fix s a
-  assume x: "(t, a) \<in> simple_acts tp" 
+  fix \<^marker>\<open>provenance human\<close> s a
+  assume \<^marker>\<open>provenance human\<close> x: "(t, a) \<in> simple_acts tp" 
     and s: "Some s = map_option at_end_spec (resolve_temporal_action_schema (plan_action.name a))"
 
-  obtain n as where
+  obtain \<^marker>\<open>provenance human\<close> n as where
     a: "a = SimplePlanAction n as" using x(1) unfolding simple_acts_def is_act_simple 
     by (cases a) auto
 
-  provenance_in_proof ai_human
   have wfa: "wf_plan_action (SimplePlanAction n as)"
     using a x simple_acts_in_plan wf_plan_actions by fastforce
   obtain ps pre eff where 
@@ -2438,23 +2432,22 @@ next
   have s: "s = at_end_spec (SimpleActionSchema (ActionHead n ps) (SimpleActionBody pre eff))"
     using s resS a by simp
 
-  provenance_in_proof human
-  have ref: "(the (resolve_temporal_action_schema n), \<lfloor>t\<rfloor>, 0) \<in> set ref_plan"
+  have \<^marker>\<open>provenance human\<close> ref: "(the (resolve_temporal_action_schema n), \<lfloor>t\<rfloor>, 0) \<in> set ref_plan"
     apply (rule in_set_ref_planI)
     using x a simple_acts_in_plan by auto
 
-  have abstr: "(SimpleActionSchema (ActionHead n ps) (SimpleActionBody pre eff), rat_of_int \<lfloor>t\<rfloor>, rat_of_int 0) \<in> ran abstr_plan" 
+  have \<^marker>\<open>provenance human\<close> abstr: "(SimpleActionSchema (ActionHead n ps) (SimpleActionBody pre eff), rat_of_int \<lfloor>t\<rfloor>, rat_of_int 0) \<in> ran abstr_plan" 
     using ran_abstr_planI ref res by fastforce
 
-  have t: "rat_of_int (floor t) = t" 
+  have \<^marker>\<open>provenance human\<close> t: "rat_of_int (floor t) = t" 
     apply (rule is_integer_of_int)
     using plan_acts_durs_integer x 
       simple_acts_in_plan a unfolding list_all_iff by fastforce
   
-  show "(t, s) \<in> imp_defs.rat_impl.plan_happ_seq" 
+  show \<^marker>\<open>provenance human\<close> "(t, s) \<in> imp_defs.rat_impl.plan_happ_seq" 
     using imp_defs.rat_impl.in_happ_seqI(2)[folded abstr_plan_def, OF abstr] unfolding abstr_plan_def
     unfolding s t by simp
-qed
+qed \<^marker>\<open>provenance human\<close>
 
 lemma plan_happ_seq_alt: "imp_defs.rat_impl.happ_at imp_defs.rat_impl.plan_happ_seq t =
   set (acts_of_plan_at_simplified t tp) \<union> missing_ends t tp"
@@ -2762,26 +2755,25 @@ proof -
         assume t: "t \<in> set htps" 
           and a: "a \<in> set (acts_of_temporal_plan_at t tp)" 
           and p: "p \<in> set (adds (ground_action.effect a)) \<union> set (dels (ground_action.effect a))"
-        provenance_in_proof ai
-        obtain a' where
+        obtain \<^marker>\<open>provenance ai\<close> a' where
           a': "a' \<in> set (acts_of_plan_at_simplified t tp)"
           and adds_eq: "set (adds (ground_action.effect a')) = set (adds (ground_action.effect a))"
           and dels_eq: "set (dels (ground_action.effect a')) = set (dels (ground_action.effect a))"
           using acts_of_plan_snap_effect_bridge[OF a] by blast
-        have p': "p \<in> set (adds (ground_action.effect a')) \<union> set (dels (ground_action.effect a'))"
+        have \<^marker>\<open>provenance ai\<close> p': "p \<in> set (adds (ground_action.effect a')) \<union> set (dels (ground_action.effect a'))"
           using p adds_eq dels_eq by simp
-        have na': "ground_act_no_args a'" 
+        have \<^marker>\<open>provenance ai\<close> na': "ground_act_no_args a'" 
           and wfa': "wf_ground_action a'"
           using a' acts_of_plan_at_simplified_wf acts_of_temporal_plan_at_no_args by blast+
-        have "form_preds_no_args p" 
+        have \<^marker>\<open>provenance ai\<close> "form_preds_no_args p" 
           using p' na'
           by (metis Un_iff ground_act_no_args_imp_adds_no_args ground_act_no_args_imp_dels_no_args)
-        moreover
-        have "is_predAtom p"
+        moreover \<^marker>\<open>provenance ai\<close>
+        have \<^marker>\<open>provenance ai\<close> "is_predAtom p"
           using p' wfa'
           by (metis Un_iff wf_ground_action_adds_preds wf_ground_action_dels_preds)
-        ultimately show "form_preds_no_args p \<and> is_predAtom p" ..
-      qed
+        ultimately \<^marker>\<open>provenance ai\<close> show \<^marker>\<open>provenance ai\<close> "form_preds_no_args p \<and> is_predAtom p" ..
+      qed \<^marker>\<open>provenance ai\<close>
       thus "\<forall>t\<in>set (take i htps). \<forall>a\<in>set (acts_of_temporal_plan_at t tp). 
         \<forall>p\<in>set (adds (ground_action.effect a)) \<union> set (dels (ground_action.effect a)). 
           form_preds_no_args p \<and> is_predAtom p"
@@ -3087,16 +3079,15 @@ next
       obtain ps dcs pre eff where
         res: "resolve_temporal_action_schema n = Some (DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff))"
         using dur_act[THEN res_durative_act_name] by auto 
-      provenance_in_proof ai_human
-      have inv: "res_inst_temporal_inv (DurativePlanAction n [] da) = Some (the (res_inst_temporal_inv (DurativePlanAction n [] da)))"
+      have \<^marker>\<open>provenance ai_human\<close> inv: "res_inst_temporal_inv (DurativePlanAction n [] da) = Some (the (res_inst_temporal_inv (DurativePlanAction n [] da)))"
         by simp
-      have "x \<in> set (over_all_spec (DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff)))"
+      have \<^marker>\<open>provenance ai_human\<close> "x \<in> set (over_all_spec (DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff)))"
         using x res by simp
-      hence xinv: "x \<in> set (map to_predicate (to_literals (the (res_inst_temporal_inv (DurativePlanAction n [] da)))))"
+      hence \<^marker>\<open>provenance ai_human\<close> xinv: "x \<in> set (map to_predicate (to_literals (the (res_inst_temporal_inv (DurativePlanAction n [] da)))))"
         using over_all_spec_eq_res_inst_temporal_inv[OF res, of da] by simp
-      show "x \<in> \<Union> (set ` map to_predicate ` to_literals ` invs_of_plan_at t tp)" 
+      show \<^marker>\<open>provenance ai_human\<close> "x \<in> \<Union> (set ` map to_predicate ` to_literals ` invs_of_plan_at t tp)" 
         unfolding invs_of_plan_at_def using xinv dur_act t as inv by fastforce
-    qed
+    qed \<^marker>\<open>provenance ai_human\<close>
   next
     fix x
     assume "x \<in> \<Union> (set ` map to_predicate ` to_literals ` invs_of_plan_at t tp)" 
@@ -3115,12 +3106,10 @@ next
     obtain ps dcs pre eff where
       res: "resolve_temporal_action_schema n = Some (DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff))"
       using res_durative_act_name[OF act] by auto
-    provenance_in_proof ai_human
-    have invE: "res_inst_temporal_inv (DurativePlanAction n [] da) = Some inv" using invF a as by simp
-    have x: "x \<in> (set \<circ> over_all_spec) (DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff))" 
+    have \<^marker>\<open>provenance ai_human\<close> invE: "res_inst_temporal_inv (DurativePlanAction n [] da) = Some inv" using invF a as by simp
+    have \<^marker>\<open>provenance ai_human\<close> x: "x \<in> (set \<circ> over_all_spec) (DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff))" 
       using over_all_spec_eq_res_inst_temporal_inv[OF res, of da] invE x by simp
 
-    provenance_in_proof human
     have "(DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff), rat_of_int \<lfloor>t'\<rfloor>, rat_of_int \<lfloor>da\<rfloor>) \<in> ran abstr_plan"
       using ran_abstr_planI in_set_ref_planI act res unfolding durative_acts_def by fastforce
     moreover
@@ -3233,15 +3222,13 @@ lemma \<^marker>\<open>provenance human\<close> invs_sat:
   shows "imp_defs.rat_impl.invs_at imp_defs.rat_impl.plan_inv_seq (imp_defs.rat_impl.time_index i) \<subseteq> plan_state_list ! i"
 proof -
   have i': "i < length htps" using assms ref_htpl_eq_htps by argo
-  provenance_in_proof ai
-  have ia: "i < length abstr_state_list" using i' length_abstr_state_list by simp
-  have lwm: "lwm_basic (fst (abstr_state_list ! i))"
+  have \<^marker>\<open>provenance ai\<close> ia: "i < length abstr_state_list" using i' length_abstr_state_list by simp
+  have \<^marker>\<open>provenance ai\<close> lwm: "lwm_basic (fst (abstr_state_list ! i))"
     using abstr_state_list_nth_wf_world_model[OF less_imp_le_nat[OF i']]
     by (cases "abstr_state_list ! i")
        (auto simp: lwm_basic_def wf_fmla_atom_imp_is_predAtom wf_world_model.simps)
-  have psl: "plan_state_list ! i = (\<Union>f \<in> fst (abstr_state_list ! i). set (map to_predicate (to_literals f)))"
+  have \<^marker>\<open>provenance ai\<close> psl: "plan_state_list ! i = (\<Union>f \<in> fst (abstr_state_list ! i). set (map to_predicate (to_literals f)))"
     unfolding plan_state_list_def using ia by simp
-  provenance_in_proof human
   have "\<Union> (set ` map to_predicate ` to_literals ` invs_of_plan_at (htps ! i) tp) \<subseteq> plan_state_list ! i"
   proof \<^marker>\<open>provenance ai\<close>
     fix x assume "x \<in> \<Union> (set ` map to_predicate ` to_literals ` invs_of_plan_at (htps ! i) tp)"
@@ -3293,12 +3280,11 @@ next
     "drop i htps = t#ts" by (cases "drop i htps") auto
   hence di: "drop i htps = (htps ! i)#ts" using i' using hd_drop_conv_nth by fastforce
 
-  provenance_in_proof ai
-  have entails: "valuation (abstr_state_list ! i) \<Turnstile>\<^sub>m ground_action.precondition a"
+  have \<^marker>\<open>provenance ai\<close> entails: "valuation (abstr_state_list ! i) \<Turnstile>\<^sub>m ground_action.precondition a"
     if "a \<in> set (acts_of_temporal_plan_at (htps ! i) tp)" for a
     using valid_temporal_state_seq_head_precond[OF v[unfolded di] that] .
 
-  have basic: "lwm_basic (fst (abstr_state_list ! i))"
+  have \<^marker>\<open>provenance ai\<close> basic: "lwm_basic (fst (abstr_state_list ! i))"
   proof -
     have "wf_world_model (abstr_state_list ! i)"
       using abstr_state_list_nth_wf_world_model[of i] i' by simp
@@ -3308,7 +3294,7 @@ next
       unfolding lwm_basic_def using wf_fmla_atom_imp_is_predAtom by blast
   qed
 
-  have sub: "to_predicate ` set (to_literals (ground_action.precondition a))
+  have \<^marker>\<open>provenance ai\<close> sub: "to_predicate ` set (to_literals (ground_action.precondition a))
       \<subseteq> (\<Union>f \<in> fst (abstr_state_list ! i). set (map to_predicate (to_literals f)))"
     if "a \<in> set (acts_of_temporal_plan_at (htps ! i) tp)" for a
   proof (rule lwm_basic_to_predicate_subset[OF basic])
@@ -3316,10 +3302,9 @@ next
       using to_literals_subset_if_models[OF entails[OF that]] .
   qed
 
-  provenance_in_proof human
   show "\<Union> ((set \<circ> pre_spec) ` set (acts_of_temporal_plan_at (htps ! i) tp)) \<subseteq> plan_state_list ! i "
     unfolding \<^marker>\<open>provenance ai_human\<close> plan_state_list_def
-    apply (subst nth_map)
+    apply \<^marker>\<open>provenance ai_human\<close> (subst nth_map)
     using Sia apply simp
     unfolding comp_def pre_spec_alt set_remdups set_map image_image
     using sub by auto
@@ -4130,10 +4115,9 @@ proof -
       fix t n as d
       assume "(t, DurativePlanAction n as d) \<in> set tp"
       hence "wf_plan_action (DurativePlanAction n as d)" using wf_plan_actions by fast
-      provenance_in_proof ai_human
-      hence "0 \<le> d" by (rule durative_plan_action_durs)
-      thus "0 \<le> rat_of_int \<lfloor>d\<rfloor>" by simp
-    qed
+      hence \<^marker>\<open>provenance ai_human\<close> "0 \<le> d" by (rule durative_plan_action_durs)
+      thus \<^marker>\<open>provenance ai_human\<close> "0 \<le> rat_of_int \<lfloor>d\<rfloor>" by simp
+    qed \<^marker>\<open>provenance ai_human\<close>
     thus ?thesis unfolding imp_defs.rat_impl.durations_ge_0_def abstr_plan_def by simp
   qed
   moreover
@@ -4159,36 +4143,35 @@ proof -
       then obtain ps pre eff dcs where
         res: "resolve_temporal_action_schema n = Some (DurativeActionSchema (ActionHead n ps) (DurativeActionBody dcs pre eff))"
         using durative_plan_action_schema_type1 by blast
-      provenance_in_proof ai_human
       \<comment> \<open>FPS \<open>wf_plan_action (DurativePlanAction n as d)\<close> yields only \<open>d \<ge> 0\<close>
          (see \<open>Discrete_Planning_Common.Instantiations.wf_plan_action.simps(2)\<close>), NOT \<open>durations_match\<close>.  The
          match is derived from PLAN VALIDITY via @{thm durations_match_of_valid}: the At_Start / At_End
          snaps fold the (temporally filtered) duration atoms \<open>duration_constraint_as_formula\<close> into their
          preconditions, and plan validity makes the valuation model those atoms at value \<open>d\<close>, giving
          \<open>d = r\<close> / \<open>d \<le> r\<close> / \<open>d \<ge> r\<close> for every duration constraint.\<close>
-      have no_func_dcs: "list_all (\<lambda>d. \<not> is_Func_Const d) (map snd dcs)" 
+      have \<^marker>\<open>provenance ai_human\<close> no_func_dcs: "list_all (\<lambda>d. \<not> is_Func_Const d) (map snd dcs)" 
         using acts_no_func_dcs resolve_action_in_actions[OF res]
         unfolding actions_spec_def list_all_iff
         apply -
         apply (drule bspec, assumption)
         unfolding list_all_iff[symmetric] by (simp add: is_Func_Const_def)
-      have dms: "durations_match d (map snd dcs) ps as"
+      have \<^marker>\<open>provenance ai_human\<close> dms: "durations_match d (map snd dcs) ps as"
         using durations_match_of_valid[OF a res no_func_dcs] .
-      have sat: "imp_defs.rat_impl.satisfies_lower_bound (dc_list_lower (map snd dcs)) d"
+      have \<^marker>\<open>provenance ai_human\<close> sat: "imp_defs.rat_impl.satisfies_lower_bound (dc_list_lower (map snd dcs)) d"
            "imp_defs.rat_impl.satisfies_upper_bound (dc_list_upper (map snd dcs)) d"
         using durations_match_imp_sat_lb[OF dms no_func_dcs]
               durations_match_imp_sat_ub[OF dms no_func_dcs] by blast+
 
-      have d_integer: "is_integer d" using plan_acts_durs_integer a unfolding list_all_iff by auto
+      have \<^marker>\<open>provenance ai_human\<close> d_integer: "is_integer d" using plan_acts_durs_integer a unfolding list_all_iff by auto
 
-      have dcs_integer: "list_all duration_constraint_integer (map snd dcs)"
+      have \<^marker>\<open>provenance ai_human\<close> dcs_integer: "list_all duration_constraint_integer (map snd dcs)"
         using acts_dcs_integers resolve_action_in_actions[OF res]
         unfolding actions_spec_def list_all_iff
         apply -
         apply (drule bspec, assumption)
         by (simp add: list_all_iff)
 
-      have lbs_integer: "pred_option (pred_lower_bound is_integer) (dc_list_lower (map snd dcs))" 
+      have \<^marker>\<open>provenance ai_human\<close> lbs_integer: "pred_option (pred_lower_bound is_integer) (dc_list_lower (map snd dcs))" 
       proof (rule dc_list_lower_propI)
         show "list_all (pred_option (pred_lower_bound is_integer)) (map dc_to_lb (map snd dcs))"
           using dcs_integer no_func_dcs unfolding list_all_iff
@@ -4196,7 +4179,7 @@ proof -
         show "pred_option (pred_lower_bound is_integer) None" by simp
       qed
 
-      have ubs_integer: "pred_option (pred_upper_bound is_integer) (dc_list_upper (map snd dcs))" 
+      have \<^marker>\<open>provenance ai_human\<close> ubs_integer: "pred_option (pred_upper_bound is_integer) (dc_list_upper (map snd dcs))" 
       proof (rule dc_list_upper_propI)
         show "list_all (pred_option (pred_upper_bound is_integer)) (map dc_to_ub (map snd dcs))"
           using dcs_integer no_func_dcs unfolding list_all_iff
@@ -4204,7 +4187,6 @@ proof -
         show "pred_option (pred_upper_bound is_integer) None" by simp
       qed
 
-      provenance_in_proof human
       show "imp_defs.rat_impl.satisfies_duration_bounds (the (resolve_temporal_action_schema n)) (rat_of_int \<lfloor>d\<rfloor>)" 
         unfolding imp_defs.rat_impl.satisfies_duration_bounds_def Let_def res option.sel 
         unfolding comp_def lower_spec.simps upper_spec.simps
@@ -4235,11 +4217,9 @@ proof -
             and btd:  "ref_plan ! j = (b, tb, db)"
 
 
-          provenance_in_proof ai
-          have len_eq: "length ref_plan = length tp" unfolding ref_plan_def by simp
-          have itp: "i < length tp" and jtp: "j < length tp" using i j len_eq by simp_all
+          have \<^marker>\<open>provenance ai\<close> len_eq: "length ref_plan = length tp" unfolding ref_plan_def by simp
+          have \<^marker>\<open>provenance ai\<close> itp: "i < length tp" and jtp: "j < length tp" using i j len_eq by simp_all
 
-          provenance_in_proof human
           have in_ref_plan: "(a, ta, da) \<in> set ref_plan" 
             "(b, tb, db) \<in> set ref_plan"
             using nth_mem[OF i] nth_mem[OF j] unfolding atd btd by simp+
@@ -4255,15 +4235,14 @@ proof -
             using i j ij atd[symmetric] btd[symmetric]
             by auto
 
-          provenance_in_proof ai
           \<comment> \<open>Position-keyed block memberships: the snaps of the two distinct reference-plan entries \<open>i\<close>, \<open>j\<close>
              occur in the corresponding (distinct) concat blocks of @{const acts_of_plan_at_simplified}.\<close>
-          have a_start_blk: "at_start_spec a \<in> set (snap_of_plan_action_at_simplified (rat_of_int ta) (tp ! i))"
+          have \<^marker>\<open>provenance ai\<close> a_start_blk: "at_start_spec a \<in> set (snap_of_plan_action_at_simplified (rat_of_int ta) (tp ! i))"
             using at_start_block_of_ref_plan[OF itp atd] .
-          have b_start_blk: "at_start_spec b \<in> set (snap_of_plan_action_at_simplified (rat_of_int tb) (tp ! j))"
+          have \<^marker>\<open>provenance ai\<close> b_start_blk: "at_start_spec b \<in> set (snap_of_plan_action_at_simplified (rat_of_int tb) (tp ! j))"
             using at_start_block_of_ref_plan[OF jtp btd] .
 
-          have a_end_blk: "at_end_spec a \<in> set (snap_of_plan_action_at_simplified (rat_of_int (ta + da)) (tp ! i))"
+          have \<^marker>\<open>provenance ai\<close> a_end_blk: "at_end_spec a \<in> set (snap_of_plan_action_at_simplified (rat_of_int (ta + da)) (tp ! i))"
             if "at_end_spec a \<noteq> ground_non_action"
           proof (cases a)
             case (SimpleActionSchema h b')
@@ -4276,7 +4255,7 @@ proof -
             show ?thesis using at_end_block_of_ref_plan[OF itp] atd
               unfolding DurativeActionSchema h b' by simp
           qed
-          have b_end_blk: "at_end_spec b \<in> set (snap_of_plan_action_at_simplified (rat_of_int (tb + db)) (tp ! j))"
+          have \<^marker>\<open>provenance ai\<close> b_end_blk: "at_end_spec b \<in> set (snap_of_plan_action_at_simplified (rat_of_int (tb + db)) (tp ! j))"
             if "at_end_spec b \<noteq> ground_non_action"
           proof (cases b)
             case (SimpleActionSchema h b')
@@ -4290,12 +4269,11 @@ proof -
               unfolding DurativeActionSchema h b' by simp
           qed
 
-          consider "at_end_spec a \<noteq> ground_non_action" | "at_end_spec a = ground_non_action" by blast
-          note a_end = this
-          consider "at_end_spec b \<noteq> ground_non_action" | "at_end_spec b = ground_non_action" by blast
-          note b_end = this
+          consider \<^marker>\<open>provenance ai\<close> "at_end_spec a \<noteq> ground_non_action" | "at_end_spec a = ground_non_action" by blast
+          note \<^marker>\<open>provenance ai\<close> a_end = this
+          consider \<^marker>\<open>provenance ai\<close> "at_end_spec b \<noteq> ground_non_action" | "at_end_spec b = ground_non_action" by blast
+          note \<^marker>\<open>provenance ai\<close> b_end = this
 
-          provenance_in_proof human
           have a_in_acts: "a \<in> set actions_spec" 
            and b_in_acts: "b \<in> set actions_spec" 
             using in_ref_plan
@@ -4326,18 +4304,16 @@ proof -
             "rat_of_int tb \<in> set htps" 
             using ref_plan_start_in_htps in_ref_plan by force+
 
-          provenance_in_proof ai_human
-          have "rat_of_int (ta + da) \<in> set htps \<or> at_end_spec a = ground_non_action" 
+          have \<^marker>\<open>provenance ai_human\<close> "rat_of_int (ta + da) \<in> set htps \<or> at_end_spec a = ground_non_action" 
             apply (cases a rule: ast_temporal_action_schema_cases_unfold)
             using ref_plan_end_in_htps_if_durative in_ref_plan
             by auto
-          then
-          consider "rat_of_int (ta + da) \<in> set htps" 
+          then \<^marker>\<open>provenance ai_human\<close>
+          consider \<^marker>\<open>provenance ai_human\<close> "rat_of_int (ta + da) \<in> set htps" 
             | "at_end_spec a = ground_non_action"
             by blast+
-          note a_end_time = this
+          note \<^marker>\<open>provenance ai_human\<close> a_end_time = this
 
-          provenance_in_proof human
           show "imp_defs.rat_impl.mutex_sched a (rat_of_int ta) (rat_of_int da) b (rat_of_int tb) (rat_of_int db)" 
           proof (intro imp_defs.rat_impl.mutex_sched_zero_sepI acts_non_intrf_imp_mutex_snap_action acts_pres_pos acts_no_args acts_wf)
             show "rat_of_int 0 = 0" by simp
@@ -4345,7 +4321,7 @@ proof -
             assume t: "rat_of_int ta = rat_of_int tb"
             show "acts_non_intrf (at_start_spec a) (at_start_spec b)" 
               using \<^marker>\<open>provenance ai\<close> acts_non_intrf_simplified_distinct_entries[OF start_times_in_htps(1) itp jtp ij
-                  a_start_blk b_start_blk[unfolded t[symmetric]]] .
+                  a_start_blk b_start_blk[unfolded t[symmetric]]] . \<^marker>\<open>provenance ai\<close>
           next
             assume t: "rat_of_int ta = rat_of_int tb + rat_of_int db" 
             show "acts_non_intrf (at_start_spec a) (at_end_spec b)"

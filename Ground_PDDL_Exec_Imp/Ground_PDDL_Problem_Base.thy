@@ -635,18 +635,17 @@ proof -
     unfolding filter_time_spec_def comp_def
     apply (subst (asm) act_pres_pos.simps)
     unfolding list_all_iff by auto
-  provenance_in_proof ai
-  have noargs: "list_all form_preds_no_args (filter_time_spec anno cond)"
+  have \<^marker>\<open>provenance ai\<close> noargs: "list_all form_preds_no_args (filter_time_spec anno cond)"
     using assms(2) unfolding filter_time_spec_def list_all_iff by auto
-  have "\<forall>c \<in> set (filter_time_spec anno cond). pos_conj_form (inst_formula (tsubst h args) dur c)"
+  have \<^marker>\<open>provenance ai\<close> "\<forall>c \<in> set (filter_time_spec anno cond). pos_conj_form (inst_formula (tsubst h args) dur c)"
     using pos noargs unfolding list_all_iff by (blast intro: pos_conj_form_inst_formula)
-  hence "pos_conj_form (BigAnd (map (inst_formula (tsubst h args) dur) (filter_time_spec anno cond)))"
+  hence \<^marker>\<open>provenance ai\<close> "pos_conj_form (BigAnd (map (inst_formula (tsubst h args) dur) (filter_time_spec anno cond)))"
     by (auto intro!: pos_conj_form_BigAnd)
-  hence "pos_conj_form (inst_formula (tsubst h args) dur (BigAnd (filter_time_spec anno cond)))"
+  hence \<^marker>\<open>provenance ai\<close> "pos_conj_form (inst_formula (tsubst h args) dur (BigAnd (filter_time_spec anno cond)))"
     by (simp only: inst_formula_BigAnd)
-  thus ?thesis
+  thus \<^marker>\<open>provenance ai\<close> ?thesis
     by (simp add: inst_snap_action_body_elements.simps Let_def)
-qed
+qed \<^marker>\<open>provenance ai\<close>
 
 lemma max_lb_opt_propI:
   assumes "list_all Q xs"

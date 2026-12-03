@@ -108,8 +108,7 @@ proof \<^marker>\<open>provenance human\<close> -
 
   show \<^marker>\<open>provenance ai_human\<close> "graph_impl.steps (s#delay_and_apply i s) \<and> happening_post i (last (delay_and_apply i s)) \<and> LvP (last (delay_and_apply i s))" 
     apply (intro conjI)
-    provenance_in_proof human
-    subgoal
+    subgoal \<^marker>\<open>provenance human\<close>
       unfolding delay_and_apply_def Let_def
       unfolding s
       apply (subst apply_nth_happening_def)
@@ -123,14 +122,13 @@ proof \<^marker>\<open>provenance human\<close> -
       apply (subst comp_apply[of ext_seq seq_apply, symmetric])
       apply ((subst ext_seq_seq_apply_append_distrib[symmetric] | subst fold_ext_seq_comp_conv_foldl_append[symmetric]), (intro fold_ext_seq_comp_seq_apply_not_Nil ext_seq_comp_seq_apply_not_Nil)?, simp)+
       using p s by blast
-    subgoal
+    subgoal \<^marker>\<open>provenance human\<close>
       unfolding delay_and_apply_def Let_def
       apply (subst apply_nth_happening_def)
       unfolding Let_def apply_edge_3_effects_def apply_start_edge_effects_def apply_end_edge_effects_def apply_edge_2_effects_def apply_snap_action_def  apply_instant_actions_alt
       unfolding comp_apply[of ext_seq seq_apply, symmetric]
       apply (subst last_tl_eq_last)
       using p by blast
-    provenance_in_proof ai_human
     subgoal
       unfolding delay_and_apply_def Let_def
       apply (subst apply_nth_happening_def)
@@ -219,8 +217,7 @@ proof (rule steps_seq.ext_seq'_induct_list_prop_and_post[
         simplified length_map set_map length_upt minus_nat.diff_0 set_upt], 
         goal_cases)
   case (1 f x)
-  provenance_in_proof human
-  have x: "delay_and_apply i x' \<noteq> []" if "i < length planning_sem.htpl" for i x'
+  have \<^marker>\<open>provenance human\<close> x: "delay_and_apply i x' \<noteq> []" if "i < length planning_sem.htpl" for i x'
   proof -
     have 1: "\<exists>x. x \<in> set xs \<Longrightarrow> xs \<noteq> []" for xs by auto
     show ?thesis
@@ -239,10 +236,10 @@ proof (rule steps_seq.ext_seq'_induct_list_prop_and_post[
       apply (rule 1)
       by (auto intro: planning_sem.time_index_action_happening_cases[OF that] dest!: mem_nth simp: is_starting_index_def is_ending_index_def is_instant_index_def set_foldl_append)
   qed
-  show ?case
+  show \<^marker>\<open>provenance human\<close> ?case
     apply (rule imageE[OF 1])
     using x by simp
-next
+next \<^marker>\<open>provenance human\<close>
   case (2 i s)
   then have lt: "i < length planning_sem.htpl"
     and pre: "happening_pre_pre_delay i s"
@@ -473,10 +470,8 @@ proof (rule steps_seq.ext_seq_comp_seq_apply_single_list_prop_and_post[where R =
               prefer 2
               apply (subst is_val_simps)
               apply (erule goal_trans_preE)
-              provenance_in_proof ai_human
-              apply (simp add: Lv_conds_dests(4)[OF lv])
-             provenance_in_proof human
-             apply simp
+              apply \<^marker>\<open>provenance ai_human\<close> (simp add: Lv_conds_dests(4)[OF lv])
+             apply \<^marker>\<open>provenance human\<close> simp
             apply rule
            apply simp
           apply simp
@@ -486,15 +481,13 @@ proof (rule steps_seq.ext_seq_comp_seq_apply_single_list_prop_and_post[where R =
         by (rule check_bexp_is_val.intros)
               apply simp
       using no_invs apply simp
-      provenance_in_proof ai_human
       \<comment> \<open>The remaining \<open>step_int\<close> premises: the target-location facts (\<open>L ! 0 = planning_loc\<close>,
           \<open>0 < length L\<close>) come from \<open>lv\<close> (no longer from \<open>goal_trans_pre\<close>); the \<open>is_upds\<close> of the single
           \<open>planning_lock \<mapsto> 2\<close> update is structural; the two \<open>bounded\<close> goals reduce to \<open>bounded v\<close> from
           \<open>lv\<close> via \<open>single_upd_bounded\<close> (bound \<open>(0, 2)\<close>).\<close>
-            apply (rule Lv_conds_dests(2)[OF lv])
+            apply \<^marker>\<open>provenance ai_human\<close> (rule Lv_conds_dests(2)[OF lv])
            apply (insert Lv_conds_dests(1)[OF lv]; simp)
-          provenance_in_proof human
-          apply simp
+          apply \<^marker>\<open>provenance human\<close> simp
          apply simp
         apply (rule is_upds.intros)
          apply (subst is_upd_def)
