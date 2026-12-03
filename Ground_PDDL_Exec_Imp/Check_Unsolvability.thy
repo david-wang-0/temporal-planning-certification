@@ -59,7 +59,6 @@ definition action_set_impl where
   |> map act_sym) 
 @ broadcast) |> set"
 
-declare Simple_Network_Impl.action_set_def[code del]
 
 lemma [code]: "Simple_Network_Impl.action_set = action_set_impl"
   apply (intro ext)
@@ -120,7 +119,6 @@ lemma trans_refine:
 
 
 
-declare Simple_Network_Impl.clk_set'_def[code del] 
 
 lemma clkp_set_impl_correct: "Simple_Network_Impl.clkp_set' = clkp_set_impl"
   unfolding Simple_Network_Impl.clkp_set'_def 
@@ -149,7 +147,6 @@ definition "loc_set_impl automata p \<equiv>
 |> map (\<lambda>(l, _, _, _, _, _, l'). {l, l'})
 |> foldl (\<union>) {}"
 
-declare Simple_Network_Impl.loc_set'_def[code del]
 
 lemma [code]: "Simple_Network_Impl.loc_set' = loc_set_impl"
   unfolding Simple_Network_Impl.loc_set'_def
@@ -506,7 +503,6 @@ derive (rbt) set_impl act acconstraint
 derive (no) ccompare exp bexp
 
 
-declare make_renaming_def[code del]
 
 
 schematic_goal make_renaming'[code]: "make_renaming \<equiv> ?x"
@@ -518,7 +514,6 @@ schematic_goal make_renaming'[code]: "make_renaming \<equiv> ?x"
 
 (* Circular dependency error resolved by providing a module name ... *)
 
-declare Simple_Network_Impl_nat_defs.clkp_set''_def[code del]
 
 definition "clkp_set''_impl automata i l \<equiv> 
 Simple_Network_Impl_nat_defs.clkp_inv automata i l \<union> 
@@ -557,7 +552,6 @@ thm Simple_Network_Rename_Formula_String_Defs.check_renaming_def[no_vars]
 
 thm Simple_Network_Rename_Formula_String_Defs.check_renaming_def
 
-declare Simple_Network_Rename_Formula_String_Defs.check_renaming_def[code del]
 
 schematic_goal check_renaming_imp[code]: "Simple_Network_Rename_Formula_String_Defs.check_renaming = ?x"
   unfolding Simple_Network_Rename_Formula_String_Defs.check_renaming_def
@@ -568,7 +562,6 @@ schematic_goal check_renaming_imp[code]: "Simple_Network_Rename_Formula_String_D
   ..
 
 
-declare Simple_Network_Impl_nat_defs.check_precond2_def[code del]
 
 schematic_goal check_precond2_impl[code]: "Simple_Network_Impl_nat_defs.check_precond2 = ?x"
   unfolding Simple_Network_Impl_nat_defs.check_precond2_def
@@ -584,7 +577,6 @@ schematic_goal check_precond2_impl[code]: "Simple_Network_Impl_nat_defs.check_pr
 (* export_code Simple_Network_Impl_nat_defs.check_precond2
   in Eval module_name check_precond_2_test file_prefix x *)
 
-declare Simple_Network_Impl_nat_ceiling_start_state_axioms_def[code del]
 
 schematic_goal nat_ceiling_start_state_axioms_impl[code]: "Simple_Network_Impl_nat_ceiling_start_state_axioms = ?x"
   unfolding Simple_Network_Impl_nat_ceiling_start_state_axioms_def
@@ -597,7 +589,6 @@ schematic_goal nat_ceiling_start_state_axioms_impl[code]: "Simple_Network_Impl_n
   ..
 
 thm Simple_Network_Impl_nat_defs.states_i_def
-declare Simple_Network_Impl_nat_defs.states_i_def[code del]
 
 schematic_goal states_i_impl[code]: "Simple_Network_Impl_nat_defs.states_i = ?x"
   unfolding Simple_Network_Impl_nat_defs.states_i_def
