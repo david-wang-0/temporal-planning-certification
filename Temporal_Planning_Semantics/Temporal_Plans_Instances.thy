@@ -8,7 +8,7 @@ provenance human
 instance rat::time 
   apply standard 
   using dense_order_class.dense apply blast
-  using verit_eq_simplify(*(24) 1 \<noteq> 0 *) by blast
+  using one_neq_zero by blast
 
 section \<open>Actual planning problems\<close>
 text \<open>We now define the actual conditions under which we prove our results.\<close>
